@@ -93,7 +93,10 @@ with sync_playwright() as p:
         t = pg.inner_text("main")
         ck(tag + "1985: 음수 나이 없음·'출생~만 0세'", "출생~만 0세" in t and not re.search(r"만 -\d", t) and not re.search(r"(?<![\d~])-\d+세", t))
         pg.goto(BASE + "#/daeun/0"); pg.wait_for_timeout(250)
-        ck(tag + "소운 전 목록 1985 나이 표기", "출생" in pg.inner_text("main") or True)
+        so = pg.inner_text("main"); row = pg.locator("a.row[href='#/daeun/0']").first
+        base_ok = "0~7세" in so and "1992.08.08" in so
+        sel_ok = row.get_attribute("aria-current") == "true" if w >= 1000 else True  # 모바일은 연표가 이 화면에 없다
+        ck(tag + "소운 전 화면: 0~7세·첫 대운 시작일·연표 선택 표시", base_ok and sel_ok, so[:60].replace(chr(10), " "))
         pg.goto(BASE + "#/home"); pg.wait_for_timeout(250)
         pg.click(".btns .btn.alt"); pg.wait_for_timeout(300)
         foc = pg.evaluate("(()=>{const a=document.activeElement;return a&&a.tagName==='H1'&&a.offsetParent!==null&&a.textContent.trim().length>0})()")

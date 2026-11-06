@@ -1,0 +1,99 @@
+/* 명리 明理 v12 공통 레이아웃·컴포넌트. 불러오는 순서: tokens.css → mingli.css → layout.css
+   1단계 범위: 토큰 적용, 머리글, 본문 폭, 제목 글꼴, 버튼·내비게이션 크기, 모바일 연도 이동 바, 목록·칩·안내 등 공통 컴포넌트.
+   구조(화면 구성)는 바꾸지 않는다. 새 화면(시기·연도 풀이 등)은 2단계 이후에 .v12-* 컴포넌트로 만든다. */
+
+:root{--col:1040px}   /* 현재 화면의 페이지 폭 유지. 좌측 목록을 쓰는 새 화면은 .v12-shell(--v12-shell) 사용 */
+body,body.has-dash{background:var(--v12-bg);background-image:none;color:var(--v12-ink);font:400 var(--v12-fs-body)/var(--v12-lh-body) var(--v12-font-body)}
+:focus-visible{outline:3px solid var(--v12-accent);outline-offset:2px;border-radius:4px}
+h1,.dash h2,.dash-conclusion .concl-text,.storytitle,.dp-head h3,.yp-head h3{font-family:var(--v12-font-title);word-break:keep-all;overflow-wrap:break-word}
+h1{font-size:var(--v12-fs-h1);line-height:var(--v12-lh-title)}
+
+/* ---- 머리글: 데스크톱은 상단 고정, 모바일은 흐르게 두어 세로 공간을 아낀다 ---- */
+.masthead{max-width:none;margin:0;min-height:var(--v12-header-h);padding:0 max(var(--v12-gutter-m),calc((100% - var(--col)) / 2 + 20px));
+  align-items:center;flex-wrap:nowrap;background:var(--v12-surface);border-bottom:1px solid var(--v12-line)}
+.rule{display:none}
+.brand{min-height:var(--v12-touch);color:var(--v12-accent);font-size:1.3rem}
+.seal{border-color:var(--v12-accent);color:var(--v12-accent);border-radius:var(--v12-radius-s)}
+.mastnav{gap:2px;font-size:.97rem;flex-wrap:nowrap}
+.mastnav a{display:inline-flex;align-items:center;justify-content:center;min-height:var(--v12-touch);min-width:var(--v12-touch);padding:0 12px;color:var(--v12-mute);border-bottom:3px solid transparent;text-decoration:none}
+.mastnav a:hover{color:var(--v12-ink)}
+.mastnav a[aria-current]{color:var(--v12-ink);font-weight:700;border-bottom-color:var(--v12-accent)}
+@media (min-width:1000px){
+  .masthead{position:sticky;top:0;z-index:40}
+  .dash-bar{top:var(--v12-header-h)}
+}
+@media (max-width:480px){
+  .masthead{padding:0 10px;gap:4px}
+  .brand{font-size:1.15rem}
+  .mastnav a{padding:0 6px;font-size:.9rem}
+  .seal{width:1.7rem;height:1.7rem}
+}
+
+/* ---- 모바일 연도 이동 바: 이전/다음 해를 화면 아래에 고정(엄지 영역). 데스크톱은 기존 컨트롤 바 그대로 ---- */
+@media (max-width:999px){
+  body.has-dash::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--v12-bar-h);background:var(--v12-surface);border-top:1px solid var(--v12-line);z-index:29;pointer-events:none}
+  body.has-dash #dash-prev,body.has-dash #dash-next{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;min-height:48px;width:calc(50% - 18px);justify-content:center;background:var(--v12-surface);border:1.5px solid var(--v12-line-strong);border-radius:var(--v12-radius-s);color:var(--v12-accent);font-weight:700}
+  body.has-dash #dash-prev{left:12px}
+  body.has-dash #dash-next{right:12px}
+  body.has-dash main{padding-bottom:calc(var(--v12-bar-h) + 28px)}
+}
+
+/* ---- 공통 컴포넌트 (.v12-*) ---- */
+.v12-shell{max-width:var(--v12-shell);margin:0 auto;padding:0 var(--v12-gutter)}
+.v12-two{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+@media (min-width:1000px){.v12-two{grid-template-columns:var(--v12-side) minmax(0,1fr)}.v12-aside{position:sticky;top:calc(var(--v12-header-h) + 16px);align-self:start;max-height:calc(100vh - var(--v12-header-h) - 32px);overflow:auto}}
+@media (max-width:999px){.v12-shell{padding:0 var(--v12-gutter-m)}.v12-pconly{display:none}}
+.v12-read{max-width:var(--v12-read)}
+.v12-read p,.v12-read li{word-break:keep-all;overflow-wrap:break-word}
+.v12-ctx{font-size:var(--v12-fs-small);color:var(--v12-mute);margin:0 0 .4rem}
+.v12-ctx a{display:inline-flex;align-items:center;min-height:var(--v12-touch);min-width:var(--v12-touch)}
+/* 버튼 */
+.v12-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:var(--v12-radius-s);background:var(--v12-accent);color:#fff;border:2px solid var(--v12-accent);font-weight:700;text-decoration:none;cursor:pointer}
+.v12-btn:hover{background:var(--v12-accent-hover);border-color:var(--v12-accent-hover);color:#fff}
+.v12-btn.alt{background:transparent;color:var(--v12-accent)}
+.v12-btn.alt:hover{background:var(--v12-accent-soft);color:var(--v12-accent-ink)}
+/* 선택 버튼 묶음(분야 선택 등): aria-pressed 로 상태 전달 */
+.v12-seg{display:flex;gap:6px;flex-wrap:wrap}
+.v12-seg button{min-height:var(--v12-touch);padding:0 16px;border:1.5px solid var(--v12-line);background:var(--v12-surface);border-radius:99px;font:inherit;cursor:pointer}
+.v12-seg button[aria-pressed="true"]{background:var(--v12-ink);color:#fff;border-color:var(--v12-ink);font-weight:700}
+/* 판정 칩: 색 + 기호 + 글자 */
+.v12-chip{display:inline-flex;align-items:center;gap:5px;font-size:.875rem;font-weight:700;border:1.5px solid currentColor;border-radius:99px;padding:0 11px;line-height:24px;white-space:nowrap}
+.v12-chip.opp{color:var(--v12-opp)}.v12-chip.mix{color:var(--v12-mix)}.v12-chip.cau{color:var(--v12-cau)}.v12-chip.qui{color:var(--v12-mute)}
+/* 힘받는 쪽 / 점검할 쪽 */
+.v12-pair{display:grid;gap:10px;margin:16px 0}
+.v12-pair>div{padding:11px 14px;border-radius:var(--v12-radius-s);line-height:1.65}
+.v12-pair .s{background:var(--v12-opp-soft);border-left:4px solid var(--v12-opp)}
+.v12-pair .c{background:var(--v12-cau-soft);border-left:4px solid var(--v12-cau)}
+.v12-pair b{display:block;font-size:.8125rem;color:var(--v12-mute);font-weight:500}
+/* 안내·지금 아님 띠 */
+.v12-note{background:var(--v12-note-bg);border:1px solid var(--v12-note-line);border-radius:var(--v12-radius-s);padding:10px 14px;font-size:.9375rem;line-height:1.65;margin:14px 0}
+.v12-banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--v12-now-soft);border:1px solid var(--v12-cau-line);border-radius:var(--v12-radius-s);padding:8px 14px;font-size:.9375rem;margin:0 0 16px}
+.v12-banner a{color:var(--v12-now);font-weight:700;display:inline-flex;align-items:center;min-height:var(--v12-touch)}
+/* 목록(연표·연도 목록): 행 전체가 링크, aria-current 로 선택, .now 로 현재, .off 로 계산하지 않는 구간 */
+ul.v12-list{list-style:none;margin:0;padding:0;background:var(--v12-surface);border:1px solid var(--v12-line);border-radius:var(--v12-radius);overflow:hidden}
+ul.v12-list>li{border-bottom:1px solid var(--v12-line)}ul.v12-list>li:last-child{border:0}
+.v12-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 14px;min-height:56px;text-decoration:none;color:var(--v12-ink)}
+.v12-row:hover{background:var(--v12-subtle)}
+.v12-row .a{font-size:.875rem;color:var(--v12-mute);font-variant-numeric:tabular-nums;line-height:1.4}
+.v12-row .t{line-height:1.45}.v12-row .t small{display:block;font-size:.84rem;color:var(--v12-mute)}
+.v12-row[aria-current="true"]{background:var(--v12-accent-soft);box-shadow:inset 4px 0 0 var(--v12-accent)}
+.v12-row.now .t::after{content:" · 지금";color:var(--v12-now);font-weight:700;font-size:.875rem}
+.v12-row.off{color:var(--v12-mute);background:repeating-linear-gradient(135deg,var(--v12-subtle),var(--v12-subtle) 6px,var(--v12-line) 6px,var(--v12-line) 12px)}
+.v12-edge{font-size:.875rem;color:var(--v12-mute);padding:10px 14px;border-top:1px dashed var(--v12-line);background:var(--v12-subtle)}
+/* 간지 */
+.v12-gj{display:inline-flex;gap:1px;font-family:var(--v12-font-title);font-weight:700}
+.v12-gj.col{flex-direction:column;line-height:1.05}
+.v12-el-wood{color:#2B7A4B}.v12-el-fire{color:#B23B2B}.v12-el-earth{color:#85641A}.v12-el-metal{color:#55606C}.v12-el-water{color:#285A8D}
+/* 근거 펼침(문장 가까이): 기본 <details> 사용 */
+details.v12-why{border-top:1px solid var(--v12-line);margin-top:16px}
+details.v12-why>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;list-style:none;font-weight:700;color:var(--v12-accent)}
+details.v12-why>summary::-webkit-details-marker{display:none}
+details.v12-why>summary::before{content:"▸";font-size:.8rem}
+details.v12-why[open]>summary::before{content:"▾"}
+/* 연도 이동 바(새 화면용): 모바일 하단 고정, 데스크톱은 본문 아래 */
+.v12-yearbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;padding:8px 16px;background:var(--v12-surface);border-top:1px solid var(--v12-line)}
+.v12-yearbar a{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid var(--v12-line);border-radius:var(--v12-radius-s);text-decoration:none;font-weight:700;color:var(--v12-accent);background:#fff}
+.v12-yearbar a.mid{background:var(--v12-accent);color:#fff;border-color:var(--v12-accent)}
+.v12-yearbar a[aria-disabled="true"]{opacity:.4;pointer-events:none}
+@media (min-width:1000px){.v12-yearbar{position:sticky;left:auto;right:auto;margin-top:24px;padding:10px 0;border:0;border-top:1px solid var(--v12-line);background:var(--v12-bg);max-width:var(--v12-read)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto !important}}

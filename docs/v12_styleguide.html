@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>v12 디자인 토큰·공통 컴포넌트 · 명리 明理</title>
+<link rel="stylesheet" href="../web/assets/tokens.css">
+<link rel="stylesheet" href="../web/assets/mingli.css">
+<link rel="stylesheet" href="../web/assets/layout.css">
+<style>
+.sg h2{margin:2.2rem 0 .6rem;font-size:1.25rem}
+.sg .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sg .sw div{border:1px solid var(--v12-line);border-radius:8px;overflow:hidden;font-size:.8rem;background:var(--v12-surface)}
+.sg .sw i{display:block;height:44px}
+.sg .sw span{display:block;padding:4px 8px;line-height:1.4}
+.sg table{border-collapse:collapse;font-size:.9rem}.sg td,.sg th{border:1px solid var(--v12-line);padding:4px 10px;text-align:left}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="masthead">
+  <a class="brand" href="#"><span class="seal" aria-hidden="true">明</span>명리 明理</a>
+  <nav class="mastnav" aria-label="주요 메뉴"><a href="#">서재</a><a href="#">예시 리포트</a><a href="#" aria-current="page">스타일 가이드</a></nav>
+</header>
+<main id="main" class="sg">
+  <p class="kicker" style="margin-top:28px">내부 문서 · 서비스 화면이 아님</p>
+  <h1>v12 디자인 토큰과 공통 컴포넌트</h1>
+  <p class="lead muted">값은 <code>web/assets/tokens.css</code> 가 단일 출처입니다. 아래 예시는 모두 가상 문구이며 실제 계산 결과가 아닙니다.</p>
+
+  <h2>색 토큰</h2>
+  <div class="sw" id="sw"></div>
+
+  <h2>글자</h2>
+  <div class="v12-read">
+    <h1 style="margin:0 0 .4rem">제목 — 세리프, 25~30px</h1>
+    <p>본문은 17px, 줄간격 1.75, 읽기 폭 740px 안팎입니다. 한국어는 단어 단위로 줄바꿈하고 긴 줄은 만들지 않습니다. 보조 설명은 14px 이상, 보조 색을 씁니다.</p>
+    <p class="v12-ctx">보조 설명 14px · <a href="#">이동 경로 링크도 44px 영역</a></p>
+    <p>간지 예시: <span class="v12-gj"><b class="v12-el-wood">甲</b><b class="v12-el-water">子</b></span> · <span class="v12-gj col"><b class="v12-el-fire">丙</b><b class="v12-el-earth">辰</b></span> (오행 색은 글자 대비 4.5:1 이상)</p>
+  </div>
+
+  <h2>버튼·선택</h2>
+  <div class="v12-read">
+    <p><a class="v12-btn" href="#">주요 행동</a> <a class="v12-btn alt" href="#">보조 행동</a></p>
+    <div class="v12-seg" role="group" aria-label="예시 선택"><button type="button" aria-pressed="true">선택됨</button><button type="button" aria-pressed="false">선택 안 됨</button><button type="button" aria-pressed="false">다른 항목</button></div>
+  </div>
+
+  <h2>판정 칩 · 힘받는 쪽/점검할 쪽 · 안내</h2>
+  <div class="v12-read">
+    <p><span class="v12-chip opp">▲ 기회</span> <span class="v12-chip mix">◆ 양면</span> <span class="v12-chip cau">▽ 주의</span> <span class="v12-chip qui">– 변화 적음</span></p>
+    <div class="v12-pair"><div class="s"><b>힘을 받는 쪽</b>예시 문구입니다.</div><div class="c"><b>점검할 쪽</b>예시 문구입니다.</div></div>
+    <div class="v12-banner"><span>지금이 아닌 시점을 보고 있습니다.</span><a href="#">현재로 돌아가기</a></div>
+    <div class="v12-note">안내 상자 — 계산하지 않는 범위나 한계를 알릴 때 씁니다.</div>
+    <details class="v12-why"><summary>왜 이렇게 읽나요?</summary><p>근거는 문장 가까이에서 펼칩니다. 키보드로 열고 닫을 수 있습니다.</p></details>
+  </div>
+
+  <h2>목록(연표·연도 목록) + 좌측 목록 레이아웃</h2>
+  <div class="v12-two">
+    <aside class="v12-aside">
+      <ul class="v12-list">
+        <li><a class="v12-row off" href="#"><span class="a">0~9세</span><span class="t">계산하지 않는 구간<small>예시</small></span><span></span></a></li>
+        <li><a class="v12-row" href="#"><span class="a">10~19세</span><span class="t">예시 구간 A<small>가상 기간</small></span><span class="v12-gj col"><b>甲</b><b>子</b></span></a></li>
+        <li><a class="v12-row now" href="#" aria-current="true"><span class="a">20~29세</span><span class="t">예시 구간 B<small>가상 기간</small></span><span class="v12-gj col"><b>乙</b><b>丑</b></span></a></li>
+        <li><a class="v12-row" href="#"><span class="a">30~39세</span><span class="t">예시 구간 C<small>가상 기간</small></span><span class="v12-gj col"><b>丙</b><b>寅</b></span></a></li>
+        <li class="v12-edge">계산 범위 밖은 이렇게 표시합니다.</li>
+      </ul>
+    </aside>
+    <div class="v12-read"><p>PC(1000px 이상)에서는 왼쪽 목록이 고정되고 오른쪽에 상세가 열립니다. 모바일에서는 한 열이며 상세는 별도 화면으로 갑니다.</p></div>
+  </div>
+
+  <h2>연도 이동 바</h2>
+  <p class="muted">모바일에서는 화면 아래에 고정, PC에서는 본문 아래에 놓입니다(아래 바 참고).</p>
+  <nav class="v12-yearbar" aria-label="연도 이동 예시"><a href="#">‹ 이전</a><a class="mid" href="#">올해로</a><a href="#">다음 ›</a></nav>
+  <div style="height:90px"></div>
+</main>
+<script>
+const T=[['--v12-bg','바탕'],['--v12-surface','면'],['--v12-subtle','옅은 면'],['--v12-line','선'],['--v12-ink','본문'],['--v12-mute','보조 글자'],['--v12-accent','행동(남색)'],['--v12-accent-soft','행동 옅은 면'],['--v12-now','지금(주홍)'],['--v12-now-soft','지금 옅은 면'],['--v12-opp','기회'],['--v12-mix','양면'],['--v12-cau','주의'],['--v12-note-bg','안내 면']];
+const cs=getComputedStyle(document.documentElement);
+document.getElementById('sw').innerHTML=T.map(([v,n])=>`<div><i style="background:var(${v})"></i><span><b>${n}</b><br>${v}<br>${cs.getPropertyValue(v).trim()}</span></div>`).join('');
+</script>
+</body>
+</html>

@@ -148,7 +148,7 @@ let stickyOff=null;
 function sticky(bar){
   if(stickyOff){try{stickyOff()}catch(e){}stickyOff=null}
   if(!bar)return;
-  const upd=()=>bar.classList.toggle('stuck',bar.getBoundingClientRect().top<=1&&window.scrollY>40);
+  const upd=()=>{const off=parseFloat(getComputedStyle(bar).top)||0;bar.classList.toggle('stuck',getComputedStyle(bar).position==='sticky'&&bar.getBoundingClientRect().top<=off+1&&window.scrollY>40)};   // 고정 위치(머리글 아래 등)를 기준으로 판정
   window.addEventListener('scroll',upd,{passive:true});upd();
   stickyOff=()=>window.removeEventListener('scroll',upd);
 }

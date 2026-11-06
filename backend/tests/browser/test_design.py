@@ -1,5 +1,6 @@
 """v6.7 디자인 검증: 랜딩/의뢰/리포트/기록 화면 구조, 360·768·1440 반응형, 팔레트, 금지 카피. 모든 입력은 가상 값."""
 import re
+from pathlib import Path
 
 import pytest
 from .conftest import assert_report_order, expanded_text, open_adv, show_form
@@ -8,8 +9,15 @@ pytestmark = pytest.mark.browser
 
 SIZES = {"360": (360, 800), "768": (768, 1024), "1440": (1440, 900)}
 BANNED_COPY = ["AI 분석", "인사이트", "예측 정확도", "성공 확률", "운명을 바꾼다", "적중률"]
-PALETTE = {"paper": "rgb(247, 250, 249)", "ink": "rgb(25, 46, 50)"}   # v11.4 Modern Myeongri 토큰(--bg-page, --text-primary)
-BRAND_TEAL = {"rgb(24, 124, 121)", "rgb(18, 102, 98)", "rgb(25, 46, 50)", "rgb(223, 239, 235)", "rgb(14, 79, 76)", "rgb(156, 203, 196)", "rgb(12, 76, 73)", "rgb(90, 109, 112)"}   # 의도한 옥색 계열
+def _token_rgb():
+    """tokens.css 의 #RRGGBB 값을 'rgb(r, g, b)' 로 모은다(허용 색의 단일 출처)."""
+    css = (Path(__file__).resolve().parents[3] / "web" / "assets" / "tokens.css").read_text(encoding="utf-8")
+    return {f"rgb({int(h[0:2], 16)}, {int(h[2:4], 16)}, {int(h[4:6], 16)})" for h in re.findall(r"#([0-9A-Fa-f]{6})", css)}
+
+
+TOKENS = _token_rgb()
+PALETTE = {"paper": "rgb(247, 244, 238)", "ink": "rgb(31, 36, 48)"}   # v12 토큰(--v12-bg, --v12-ink)
+BRAND_TEAL = TOKENS   # 의도한 색 = tokens.css 에 정의된 값(이름은 v11.4 호환). 이 밖의 푸른·초록 계열 색은 허용하지 않는다
 
 
 def hue_sat(rgb):
