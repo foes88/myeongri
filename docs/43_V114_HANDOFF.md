@@ -8,8 +8,9 @@
 - **엔진 계층:** Astro-Core V2 계산 → Mingli L1–L6(`layer6_monthly`) → `app/consult/*`(`agent`, `verdict`(judge-2.0.0), `facts`, `explain`, `months`, `synthesis`, `qa` …). 공개 verdict 필드: `story`(하위 호환 유지), 추가 선택 필드 `story_parts`·`signals`·`segments`·`months`·`think`.
 - **화면(`web/assets/`):** `dashboard.js`(결과 대시보드), `mingli.css`(맨 아래 v11.4 블록이 디자인 토큰), `verdict_ui.js`, `member.js`, `motion-ui.js`, `demo_consult.js`(정적 데모, `python -m tools.build_static_demo` 로 재생성).
 - **종합운 구조(v11.4):** 컨트롤 바(1·5·10년, 이전/다음 해) → A 핵심 결론(헤드라인·쉬운 요약·좋은 흐름/조심할 점) → B 올해 주요 변화(≤3, 구간 날짜 표시) → C 분야별 해석(탭, 중요 주제 우선, 나머지 접힘, 전체 해석과 근거 접힘) → 시기별 흐름·월별 흐름 → 해석의 근거(접힘) → 후속 질문 → 리포트 저장 → 계산 상태(접힘).
-- **브랜치·커밋:** 작업 브랜치 `feature/v11-report-redesign` @ `996834c`(로컬 전용, main 보다 8커밋 앞섬). `main` = `origin/main` = `57742bd`(v11.0 후속). 원격 브랜치는 `main` 하나뿐.
-- **운영 vs 로컬:** 운영은 `main`(≤ 57742bd) 기준으로 알고 있으나 **Vercel 현재 배포 커밋은 이번에 확인하지 못했다(미확인)**. v11.1~v11.4(`ad0410a`…`996834c`)는 push·배포하지 않았다. 로컬 서버는 Postgres(Docker `myeongri-pg`, 포트 55498)를 쓰고 가입은 닫혀 있다.
+- **브랜치·커밋 (2026-11-06 갱신):** v11.4 는 PR #1 로 `main` 에 병합됨(`origin/main` = `cb200a9`). 병합된 로컬 브랜치(`feature/v11-*`)는 삭제함. 남은 로컬 브랜치: `main`, `chore/claude-md-status`(CLAUDE.md·이 문서 갱신, **push 전**), `research/physiognomy-phase0`(관상, `57742bd`), `feature/v6.1-verification-mingli-l345`(main 에 없는 8커밋, 처리 미정).
+- **운영 vs 로컬:** `main` 병합은 됐으나 **Vercel 이 자동 배포했는지는 미확인**(대시보드 확인 필요). 8765 서버는 2026-11-06 08:39 에 재시작해 최신 백엔드 코드로 동작(D-1 해소). 로컬 서버는 Postgres(Docker `myeongri-pg`, 포트 55498)를 쓰고 가입은 닫혀 있다.
+- **다음 방향:** 사용자가 디자인·UI/UX 를 **전면 개편**할 계획. `main` 에서 새 브랜치(예: `feature/v12-redesign`)를 따서 시작 권장. 개편 전에 해둘 만한 것은 D-3(월별 입춘 안내 정확성)·D-4(합성 명식 8+ 회귀)이고 D-2·D-7~9 는 개편 뒤로 미룬다.
 
 ## B. 개발 환경
 - 저장소 `C:\dev\myeongri`. 서버 실행 `scripts\run-local.bat`(최초 1회 `scripts\create-owner.bat`). 종료는 해당 콘솔에서 Ctrl+C 후 다시 실행. 정적 파일은 no-cache 로 서빙되어 화면 수정은 새로고침(Ctrl+F5)이면 반영되지만, **Python 코드 수정은 서버 재시작이 필요**하다(`--reload` 없음).
@@ -57,6 +58,6 @@
 ## F. Claude Code 복구 안내
 `/clear` 후 순서:
 1. `CLAUDE.md` → 이 문서 → `docs/43_V114_MODERN_MYEONGRI.md` 읽기.
-2. 확인: `git -C C:\dev\myeongri branch --show-current` (기대 `feature/v11-report-redesign`), `git rev-parse --short HEAD`(이 문서 커밋 이후 기준은 아래 최종 보고의 해시; 직전 기능 커밋 `996834c`), `git status --short`(깨끗해야 함), `git branch -vv`.
+2. 확인: `git -C C:\dev\myeongri branch --show-current` (기대 `chore/claude-md-status`, 아직 push 전이면), `git status --short`(깨끗해야 함), `git branch -vv`, `git log --oneline -3 origin/main`(`cb200a9` 병합 커밋).
 3. 서버 코드 일치 확인: 8765 프로세스 시작 시각 vs `backend\app` 수정 시각(`Get-Process -Id <PID>`). 불일치면 재시작.
 4. 지금까지의 한 줄 요약: *v11.4 옥색 디자인·종합운 A/B/C·구간별 기간 설명·월별 입춘 안내 구현 및 자동 테스트 통과(백엔드 1128, 브라우저 141). 남은 일은 서버 재시작 확인 → hover/월 안내 시각 검수 → 8+ 명식 회귀 → 사람 평가. 배포·push·병합은 승인 대기.*
