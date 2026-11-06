@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v12 시안 비교</title>
+<style>
+body{margin:0;background:#f4f4f1;color:#1d2229;font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif}
+.w{max-width:1280px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 4px}p.s{color:#566070;margin:0 0 22px}
+.warn{background:#fbf3dd;border:1px solid #e4cf93;border-radius:8px;padding:10px 14px;font-size:14.5px;margin:0 0 22px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.c{background:#fff;border:1px solid #d9dde3;border-radius:10px;padding:16px}
+.c h2{font-size:18px;margin:0 0 2px}.c p{margin:0 0 10px;font-size:14.5px;color:#566070}
+.l a{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border:1.5px solid #2d4f7c;border-radius:99px;color:#2d4f7c;text-decoration:none;font-size:14px;font-weight:700}
+.t{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:8px}.t img{width:100%;border:1px solid #d9dde3;border-radius:6px;display:block}
+h3{font-size:15px;margin:26px 0 8px}
+.cur{display:grid;grid-template-columns:2fr 1fr;gap:12px;max-width:640px}.cur img{width:100%;border:1px solid #d9dde3;border-radius:6px}
+@media(max-width:900px){.g{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+<h1>v12 UX 재설계 시안 (검토용 · 서비스에 적용되지 않음)</h1>
+<p class="s">합성 명식 1985-05-15 10:00 여 · 기준일 2026-11-06 · 값은 모두 현재 엔진의 실제 출력입니다.</p>
+<div class="warn">시안은 2026년만 상세 풀이를 담았습니다(나머지 해는 요약 또는 간지만). 대운 단위 해설은 엔진에 없어 “아직 없음”으로 표시합니다. 운영 UI·엔진은 바뀌지 않았습니다.</div>
+<div class="g" id="g"></div>
+<h3>참고 · 현재 서비스 화면(같은 합성 명식, 입력 직후)</h3>
+<div class="cur"><img src="shots/current_result_1440.png" alt="현행 1440"><img src="shots/current_result_360.png" alt="현행 360"></div>
+<script>
+const C=[['a','A · 명반','분석 중심형. 원국·대운·세운·월운을 한 표에서 고르고, 오른쪽 패널에서 해석과 근거를 읽는다.'],['b','B · 연대기','이야기 중심형. 대운 하나가 한 장. 목차와 책 같은 읽기 흐름.'],['c','C · 나침반','통합형. 항상 위에 있는 시간 띠(인생→대운→해→월)로 이동하고, 쉽게/근거 함께를 전환한다.']];
+const V=[['home','첫 화면'],['life','인생 전체'],['daeun','대운 상세'],['year','연도 해석']];
+document.getElementById('g').innerHTML=C.map(([k,n,d])=>`<div class="c"><h2>${n}</h2><p>${d}</p><div class="l">${V.map(([v,t])=>`<a href="${k}.html#/${v==='daeun'?'daeun/4':v==='year'?'year/2026':v}">${t}</a>`).join('')}</div><div class="t"><img src="shots/${k}_home_1440.png" alt=""><img src="shots/${k}_home_360.png" alt=""></div></div>`).join('');
+</script></div></body></html>

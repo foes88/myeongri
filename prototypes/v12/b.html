@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 B · 연대기 (인생 이야기 중심형)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f0e3;--surf:#fffcf5;--ink:#26201b;--mute:#675e53;--line:#dbd0ba;--pine:#35584d;--seal:#9c3626;--seal-soft:#f3dfd8;--pine-soft:#e3ece6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.8 "Noto Sans KR","Malgun Gothic",sans-serif}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+.serif{font-family:"Noto Serif KR","Batang",serif}
+.shell{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1240px;margin:0 auto;gap:48px;padding:0 32px}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:36px 0}
+.toc .brand{font:700 26px "Noto Serif KR",serif;letter-spacing:.05em;margin-bottom:4px}
+.toc .sub{font-size:14px;color:var(--mute);margin-bottom:22px}
+.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.toc li a{display:block;text-decoration:none;padding:7px 0 7px 18px;margin-left:-2px;border-left:2px solid transparent;position:relative;min-height:44px}
+.toc li a small{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.toc li a .t{font-size:15.5px;line-height:1.5}
+.toc li a.on{border-left-color:var(--seal);font-weight:700}
+.toc li a.now::before{content:"";position:absolute;left:-7px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--seal);border:2px solid var(--bg)}
+.toc li a.out{color:#8a8176}
+.toc .nowtag{color:var(--seal);font-size:12px;font-weight:700;margin-left:6px}
+.page{padding:48px 0 120px;max-width:720px}
+.eyebrow{font-size:14px;color:var(--seal);font-weight:700;letter-spacing:.06em}
+h1{font:700 38px/1.35 "Noto Serif KR",serif;margin:6px 0 14px}
+h2{font:700 24px/1.4 "Noto Serif KR",serif;margin:40px 0 12px}
+.lead{font-size:19px;line-height:1.85;color:#3a322b}
+.cover{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:26px 28px;margin:22px 0}
+.pil{display:flex;gap:22px}
+.pil div{text-align:center}.pil small{display:block;font-size:13px;color:var(--mute)}
+.pil .gj{font-size:44px}
+.hereCard{border-left:5px solid var(--seal);background:var(--surf);padding:20px 24px;border-radius:0 10px 10px 0;margin:28px 0}
+.btn{display:inline-block;background:var(--pine);color:#fff;text-decoration:none;border-radius:8px;padding:11px 20px;min-height:44px;font-weight:700;margin:6px 10px 6px 0}
+.btn.alt{background:transparent;color:var(--pine);border:2px solid var(--pine)}
+.ch{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:14px;display:grid;grid-template-columns:76px 1fr;gap:18px;text-decoration:none;position:relative}
+.ch .gj{font-size:40px}
+.ch h3{font:700 20px/1.4 "Noto Serif KR",serif;margin:0}
+.ch p{margin:2px 0 0;font-size:15px;color:var(--mute);line-height:1.6}
+.ch.now{border:2px solid var(--seal);background:#fffaf3}
+.ch.now::after{content:"지금 여기";position:absolute;top:-12px;right:20px;background:var(--seal);color:#fff;font-size:12px;font-weight:700;padding:2px 12px;border-radius:99px}
+.ch.out{border-style:dashed;background:transparent;color:var(--mute)}
+.ch.past{opacity:.92}
+.gap{border-left:2px dashed var(--line);margin:0 0 14px 38px;padding:6px 0 6px 20px;font-size:14px;color:var(--mute)}
+.yrs{list-style:none;margin:0;padding:0}
+.yrs li a{display:grid;grid-template-columns:64px 52px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;min-height:52px}
+.yrs li a:hover{background:#fbf5e8}
+.yrs .y{font:700 17px "Noto Serif KR",serif;font-variant-numeric:tabular-nums}
+.yrs .gj{font-size:22px;flex-direction:row;gap:1px}
+.yrs .l{font-size:15px;line-height:1.5}
+.yrs li.cur a{background:var(--seal-soft)}
+.yrs .tg{font-size:13px;font-weight:700;white-space:nowrap}
+.opp{color:#1f6e49}.mix{color:#86590f}.cau{color:#9c3626}.qui,.thn{color:#675e53}
+.fact{display:grid;grid-template-columns:110px 1fr;gap:6px 16px;margin:14px 0;font-size:16px}
+.fact dt{color:var(--mute)}.fact dd{margin:0}
+.note{background:#f8efd3;border:1px solid #e3d08f;border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.7;margin:18px 0}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:6px}.crumb a{color:var(--pine)}
+.story p{margin:0 0 16px;font-size:18px;line-height:1.95}
+.margin{display:grid;gap:12px;margin:18px 0}
+.margin div{padding:12px 16px;border-radius:8px;font-size:16px;line-height:1.7}
+.margin .s{background:var(--pine-soft);border-left:4px solid var(--pine)}.margin .c{background:var(--seal-soft);border-left:4px solid var(--seal)}
+.margin b{display:block;font-size:13px;color:var(--mute)}
+details{border-top:1px solid var(--line);margin-top:26px;padding-top:6px}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;font-size:16px}
+details ul{padding-left:20px;font-size:15.5px;line-height:1.75}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+.pn a{color:var(--pine);font-weight:700;text-decoration:none;min-height:44px;display:inline-block;padding:8px 0}
+.mo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mo div{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14.5px;line-height:1.5}
+.mo b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.mbar{display:none}
+@media (max-width:900px){
+ .shell{display:block;padding:0 18px}.toc{display:none}.page{padding:18px 0 90px}
+ h1{font-size:28px}h2{font-size:21px}.lead{font-size:17.5px}
+ .mbar{display:block;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -18px;padding:8px 18px 0}
+ .mbar .t{display:flex;justify-content:space-between;font-size:14px;font-weight:700;padding:2px 0 6px}
+ .mbar .t span:last-child{color:var(--seal)}
+ .mbar .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+ .mbar .chips a{flex:0 0 auto;text-decoration:none;border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:3px 12px;font-size:14px;min-height:36px;display:flex;align-items:center;gap:4px}
+ .mbar .chips a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+ .mbar .chips a.now{border-color:var(--seal)}
+ .ch{grid-template-columns:54px 1fr;padding:16px}.ch .gj{font-size:30px}
+ .yrs li a{grid-template-columns:48px 44px 1fr;}.yrs .tg{display:none}
+ .fact{grid-template-columns:90px 1fr}
+ .cover{padding:18px}.pil{gap:14px}.pil .gj{font-size:36px}
+ .story p{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+ <nav class="toc" id="toc" aria-label="목차"></nav>
+ <main class="page" id="page"></main>
+</div>
+<script src="data/atlas.js"></script>
+<script src="common.js"></script>
+<script>
+const {A,$,$$,esc,ganji,tone,fmt,daeun,current,hangul,el,EL_KO,GOD_KO,GROUP_PLAIN,untilNext,yearsOf,NOW_YEAR}=V12;
+const nx=untilNext();
+const title=(g)=>g.pillar?`${g.order}장 · ${hangul(g.pillar)} 대운`:'초년 · 대운 이전';
+const span=(g)=>g.pillar?`${g.startAge}~${g.order===6?'64(계산 끝)':g.startAge+9}세`:`0~${g.endAge-1}세`;
+function toc(r){const on=(h)=>r.name==='home'&&h==='home'||('#/'+r.name+(r.arg?'/'+r.arg:''))===h||(r.name==='year'&&h==='#/daeun/'+(V12.daeunOfYear(+r.arg)||{}).order);
+ return `<div class="brand">明理 <span style="font-size:15px;font-weight:500">연대기</span></div><div class="sub">${A.birth}</div><ol>
+ <li><a href="#/home" class="${r.name==='home'?'on':''}"><span class="t">서문 · 타고난 사주</span></a></li>
+ <li><a href="#/life" class="${r.name==='life'?'on':''}"><span class="t">목차 · 인생 전체</span></a></li>
+ ${daeun.map(g=>`<li><a href="#/daeun/${g.order}" class="${on('#/daeun/'+g.order)?'on':''} ${g===current?'now':''}"><span class="t">${title(g)}${g===current?'<span class="nowtag">지금</span>':''}</span><small>${span(g)} · ${g.from.slice(0,4)}~${g.order===6?'2049':g.to.slice(0,4)}</small></a></li>`).join('')}
+ <li><a class="out" href="#/life"><span class="t">그 이후</span><small>계산 범위 밖(2049년까지)</small></a></li>
+ <li><a href="#/basis" class="${r.name==='basis'?'on':''}"><span class="t">부록 · 근거와 한계</span></a></li></ol>`}
+function mbar(r){const g=r.name==='daeun'?daeun.find(x=>x.order===+r.arg):(r.name==='year'?V12.daeunOfYear(+r.arg):current)||current;
+ return `<div class="mbar"><div class="t"><span>${g?title(g):''}</span><span>${r.name==='year'?r.arg+'년':''}</span></div><div class="chips">
+ <a href="#/home" class="${r.name==='home'?'on':''}">서문</a><a href="#/life" class="${r.name==='life'?'on':''}">목차</a>
+ ${daeun.map(x=>`<a href="#/daeun/${x.order}" class="${(g&&g.order===x.order&&r.name!=='home'&&r.name!=='life')?'on':''} ${x===current?'now':''}">${x.pillar?x.order+'장 '+x.pillar:'초년'}</a>`).join('')}<a href="#/basis" class="${r.name==='basis'?'on':''}">근거</a></div></div>`}
+function home(){const n=A.natal;
+ return `<div class="eyebrow">서문</div><h1>타고난 사주, 그리고 지금</h1>
+ <p class="lead">이 기록은 ${A.birth}의 사주를 시간 순서로 읽는 연대기입니다. 실제 있었던 일을 짚어 내는 글이 아니라, 전통 명리학이 각 시기를 어떤 틀로 읽는지 계산 결과에 따라 이어 놓은 것입니다.</p>
+ <div class="cover"><div class="pil">${[['시','hour'],['일','day'],['월','month'],['년','year']].map(c=>`<div><small>${c[0]}주</small>${ganji(n[c[1]])}</div>`).join('')}</div>
+ <p style="margin:14px 0 0;font-size:15.5px;color:var(--mute)">나를 뜻하는 일간은 <b class="el-${el(n.day[0])}">${n.day[0]}(${EL_KO[el(n.day[0])]})</b>입니다. 계산 상태: ${esc(A.calc.title.replace('계산 상태: ',''))}</p></div>
+ <div class="hereCard"><div class="eyebrow">지금 여기 · 만 ${V12.ageAt(V12.NOW)}세</div>
+ <h2 style="margin:4px 0 8px">${current.order}장 · ${hangul(current.pillar)} 대운의 한가운데</h2>
+ <p style="margin:0 0 6px">${fmt(current.start)}부터 ${fmt(current.end)}까지 이어지는 10년 중 4년째입니다. 다음 장(${hangul(daeun[current.order+1].pillar)} 대운)까지 <b>${nx.y}년 ${nx.m}개월</b> 남았습니다.</p>
+ <p style="margin:0;color:var(--mute);font-size:15.5px">올해 ${NOW_YEAR}년은 <b>${A.years[NOW_YEAR].sewun}</b> 해입니다.</p>
+ <div style="margin-top:12px"><a class="btn" href="#/year/2026">올해 읽기</a><a class="btn alt" href="#/daeun/4">이 장 읽기</a><a class="btn alt" href="#/life">인생 전체 목차</a></div></div>`}
+function life(){let out=`<div class="eyebrow">목차</div><h1>인생 전체, 여섯 개의 장</h1><p class="lead">대운(10년 단위의 큰 흐름)마다 한 장입니다. 만 나이와 날짜는 3일=1년 환산 기준이며 서비스마다 며칠 다를 수 있습니다.</p>`;
+ out+=daeun.map(g=>{const past=g.end<V12.NOW;const cls=g===current?'now':(past?'past':'');
+  return `<a class="ch ${cls}" href="#/daeun/${g.order}"><div>${g.pillar?ganji(g.pillar):'<span class="serif" style="font-size:18px;color:var(--mute)">초년</span>'}</div><div><h3>${title(g)}</h3><p>${span(g)} · ${fmt(g.start)} ~ ${g.order===6?'2049 (계산 범위 끝)':fmt(g.end)}</p><p>${g.pillar?`천간의 역할: ${GOD_KO[g.god]} — ${GROUP_PLAIN[g.group]}`:'첫 대운 시작 전 · 소운은 아직 계산하지 않음'}</p></div></a>`}).join('');
+ out+=`<div class="ch out"><div class="serif" style="font-size:18px">…</div><div><h3>그 이후</h3><p>계산 범위(2049년) 밖입니다. 이 서비스는 이후 구간을 풀이하지 않습니다.</p></div></div>`;return out}
+function chapter(o){const g=daeun.find(x=>x.order===o);if(!g)return '';
+ if(!g.pillar)return `<div class="crumb"><a href="#/life">목차</a> › 초년</div><h1>초년 · 대운 이전</h1><p class="lead">0세부터 ${g.endAge-1}세까지, 첫 대운이 시작되기 전입니다.</p><div class="note"><b>소운은 아직 계산하지 않습니다.</b> 전통에는 이 시기를 읽는 방법도 있지만, 이 서비스는 검증되지 않은 계산으로 풀이를 만들지 않아 비워 둡니다.</div><div class="pn"><span></span><a href="#/daeun/1">다음 장 ›</a></div>`;
+ const ys=yearsOf(g);const prev=daeun.find(x=>x.order===o-1),next=daeun.find(x=>x.order===o+1);
+ return `<div class="crumb"><a href="#/life">목차</a> › ${o}장</div>
+ <div class="eyebrow">${o}장 · ${span(g)} ${g===current?' · 지금 여기':''}</div>
+ <h1 style="display:flex;gap:16px;align-items:center">${ganji(g.pillar)} <span>${hangul(g.pillar)} 대운</span></h1>
+ <dl class="fact"><dt>기간</dt><dd>${fmt(g.start)} ~ ${g.order===6?'2049.12 (계산 범위 끝)':fmt(g.end)}</dd><dt>천간의 역할</dt><dd>${GOD_KO[g.god]} — ${GROUP_PLAIN[g.group]}</dd><dt>지지 속 기운</dt><dd>${GOD_KO[g.hid]||''}</dd>
+ ${g===current?`<dt>지금 위치</dt><dd>만 ${V12.ageAt(V12.NOW)}세 · 다음 장까지 ${nx.y}년 ${nx.m}개월</dd>`:''}</dl>
+ <div class="note"><b>이 장의 줄거리는 아직 쓰지 않았습니다.</b> 엔진은 10년 전체를 하나로 풀이하는 규칙을 갖고 있지 않고, 해마다의 해석을 합쳐서 만들지도 않습니다. 아래 해(年)별 읽을거리에서 이 시기를 읽어 주세요.</div>
+ <h2>이 장의 해들</h2><ul class="yrs">${ys.map(y=>{const yt=V12.yearTone(y);const t=yt?tone(yt.tone):null;return `<li class="${y===NOW_YEAR?'cur':''}"><a href="#/year/${y}"><span class="y">${y}</span>${ganji(A.years[y].sewun)}<span class="l">${yt?esc(yt.line):'<span style="color:var(--mute)">풀이 범위 밖(시안)</span>'}</span>${t?`<span class="tg ${t.cls}">${t.sym} ${t.label}</span>`:''}</a></li>`}).join('')}</ul>
+ <div class="pn">${prev?`<a href="#/daeun/${prev.order}">‹ ${prev.order?prev.order+'장 ':''}${prev.pillar?hangul(prev.pillar):'초년'}</a>`:'<span></span>'}${next?`<a href="#/daeun/${next.order}">${next.order}장 ${hangul(next.pillar)} ›</a>`:'<span></span>'}</div>`}
+function year(y){const g=V12.daeunOfYear(y);const s=A.years[y];const yt=V12.yearTone(y);
+ const crumb=`<div class="crumb"><a href="#/life">목차</a> › <a href="#/daeun/${g.order}">${g.order}장 ${hangul(g.pillar)} 대운</a> › ${y}년</div>`;
+ if(y!==2026){return `${crumb}<div class="eyebrow">${y}년 · 만 ${y-1985}~${y-1984}세</div><h1 style="display:flex;gap:14px;align-items:center">${ganji(s.sewun)} <span>${hangul(s.sewun)}년</span></h1>${yt?`<p class="lead">${esc(yt.line)}</p><div class="note">상세 풀이는 이 시안에서 2026년만 담았습니다. 실제 서비스는 이 해도 2026년과 같은 깊이로 엽니다.</div>`:'<div class="note">이 해는 시안의 풀이 범위 밖입니다.</div>'}`}
+ const b=A.y2026.overall,w=A.y2026_why,t=tone(b.tone);const lab={natal:'타고난 구조',period:'올해의 흐름',relation:'관계',contrast:'함께 볼 점'};
+ const items=A.y2026_months['2026'].items;
+ return `${crumb}<div class="eyebrow">2026년 · 만 41~42세 · ${s.sewun} 세운</div><h1>기회와 점검할 점이 함께 오는 해</h1>
+ <p class="lead">${esc(b.headline)}</p>
+ <div class="margin"><div class="s"><b>힘을 받는 쪽</b>${esc(b.signals.support.join(', '))}</div><div class="c"><b>점검할 쪽</b>${esc(b.signals.tension.join(', '))}</div></div>
+ <h2>이 해를 읽는 순서</h2><div class="story">${b.story_parts.map(p=>`<p><span class="eyebrow" style="display:block;font-size:12px">${lab[p.kind]}</span>${esc(p.text)}</p>`).join('')}</div>
+ <details><summary>이 해석은 어디서 나왔나요? (근거)</summary><h3 style="margin:8px 0 2px;font-size:16px">타고난 사주에서</h3><ul>${w.natal.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="margin:8px 0 2px;font-size:16px">올해 흐름에서</h3><ul>${w.period.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="margin:8px 0 2px;font-size:16px">반대되는 근거</h3><ul>${w.against.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="note">${esc(w.nature)}</div></details>
+ <details><summary>달(月)별 구간 보기</summary><div class="mo">${items.map(m=>`<div><b>${esc(m.span)}</b>${esc(m.pillar_ko)}월 · ${esc(m.term||'')}</div>`).join('')}</div><p style="font-size:14.5px;color:var(--mute)">절기를 경계로 나눈 12구간입니다. 월별 좋고 나쁨은 판정하지 않습니다.</p></details>
+ <div class="pn"><a href="#/year/2025">‹ 2025</a><a href="#/year/2027">2027 ›</a></div>`}
+function basis(){const L=A.verification_levels;const nm={ASTRO_VERIFIED:'천문 계산',PILLARS_VERIFIED:'네 기둥',PROFILE_VERIFIED:'계산 프로필',DAEUN_VERIFIED:'대운 기산',LUNAR_VERIFIED:'음력 변환'};
+ return `<div class="eyebrow">부록</div><h1>근거와 한계</h1><dl class="fact">${Object.keys(nm).map(k=>`<dt>${nm[k]}</dt><dd>${L[k]?'확인':'독립 검증 전'}</dd>`).join('')}</dl><div class="note"><b>대운 시작일은 서비스마다 며칠 다를 수 있습니다.</b> 3일=1년 환산, 내림, 절입 시각 기준입니다.</div><ul>${A.limits.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`}
+function render(){const r=V12.route();
+ $('#toc').innerHTML=toc(r);
+ const body=r.name==='life'?life():r.name==='daeun'?chapter(+r.arg||4):r.name==='year'?year(+r.arg||NOW_YEAR):r.name==='basis'?basis():home();
+ $('#page').innerHTML=mbar(r)+body;scrollTo(0,0);
+ const on=$('.mbar .chips a.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
