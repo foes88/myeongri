@@ -12,6 +12,7 @@ h1{font-size:var(--v12-fs-h1);line-height:var(--v12-lh-title)}
 .masthead{max-width:none;margin:0;min-height:var(--v12-header-h);padding:0 max(var(--v12-gutter-m),calc((100% - var(--col)) / 2 + 20px));
   align-items:center;flex-wrap:nowrap;background:var(--v12-surface);border-bottom:1px solid var(--v12-line)}
 .rule{display:none}
+.skip:focus{z-index:100;left:8px;top:8px;outline:3px solid var(--v12-accent)}   /* 고정 머리글(z-index:40) 위에 완전히 보이게 */
 .brand{min-height:var(--v12-touch);color:var(--v12-accent);font-size:1.3rem}
 .seal{border-color:var(--v12-accent);color:var(--v12-accent);border-radius:var(--v12-radius-s)}
 .mastnav{gap:2px;font-size:.97rem;flex-wrap:nowrap}
@@ -31,7 +32,8 @@ h1{font-size:var(--v12-fs-h1);line-height:var(--v12-lh-title)}
 
 /* ---- 모바일 연도 이동 바: 이전/다음 해를 화면 아래에 고정(엄지 영역). 데스크톱은 기존 컨트롤 바 그대로 ---- */
 @media (max-width:999px){
-  body.has-dash::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--v12-bar-h);background:var(--v12-surface);border-top:1px solid var(--v12-line);z-index:29;pointer-events:none}
+  /* 바닥 띠와 버튼은 같은 쌓임 맥락(.dash-bar 안)에 둔다. 띠를 body 에 두면 .dash-bar(sticky, z-index:20)가 만든 맥락 안의 버튼이 띠 아래로 가려진다(561~999px) */
+  body.has-dash .dash-bar::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--v12-bar-h);background:var(--v12-surface);border-top:1px solid var(--v12-line);z-index:29;pointer-events:none}
   body.has-dash #dash-prev,body.has-dash #dash-next{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;min-height:48px;width:calc(50% - 18px);justify-content:center;background:var(--v12-surface);border:1.5px solid var(--v12-line-strong);border-radius:var(--v12-radius-s);color:var(--v12-accent);font-weight:700}
   body.has-dash #dash-prev{left:12px}
   body.has-dash #dash-next{right:12px}

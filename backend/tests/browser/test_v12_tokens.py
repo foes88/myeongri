@@ -94,18 +94,72 @@ def test_real_ui_desktop_header_is_sticky_and_control_bar_sits_below_it(browser,
     ctx.close()
 
 
-def test_real_ui_mobile_year_buttons_are_a_fixed_bottom_bar_and_still_work(browser, one):
-    ctx, p, reqs, console = open_page(browser, one, "360")
+def _painted(page, sel):
+    """요소 영역을 실제 화면 픽셀로 찍어, 글자·테두리처럼 어두운 픽셀이 있는지 본다(다른 층에 덮여 흰 바탕만 보이면 False).
+    elementFromPoint 는 pointer-events:none 인 덮개를 건너뛰므로 '가려짐'을 판정하지 못한다."""
+    import io
+    from PIL import Image
+    r = page.evaluate(f"(()=>{{const r=document.querySelector('{sel}').getBoundingClientRect();return [r.x,r.y,r.width,r.height]}})()")
+    img = Image.open(io.BytesIO(page.screenshot(clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3]}))).convert("L")
+    dark = sum(img.histogram()[:150])
+    return dark, img.size
+
+
+@pytest.mark.parametrize("w", [360, 560, 561, 768, 999])
+def test_real_ui_mobile_year_buttons_are_a_visible_fixed_bottom_bar_at_every_width(browser, one, w):
+    ctx = browser.new_context(viewport={"width": w, "height": 900})
+    p = ctx.new_page()
+    p.goto(one["base"] + "/consult.html")
     analyze(p, kind="year", y1="2027")
     p.wait_for_selector("#dash-prev")
-    for sel in ("#dash-prev", "#dash-next"):
-        css = p.evaluate(f"(()=>{{const e=document.querySelector('{sel}');const c=getComputedStyle(e),r=e.getBoundingClientRect();return [c.position,r.top,r.bottom,r.height,innerHeight]}})()")
-        assert css[0] == "fixed" and css[3] >= 44 and css[2] <= css[4], css                              # 화면 아래에 고정, 터치 영역 44px 이상
+    for scroll in ("0", "document.body.scrollHeight"):
+        p.evaluate(f"window.scrollTo(0, {scroll})")
+        p.wait_for_timeout(250)
+        for sel in ("#dash-prev", "#dash-next"):
+            c = p.evaluate(f"(()=>{{const e=document.querySelector('{sel}');const c=getComputedStyle(e),r=e.getBoundingClientRect();return [c.position,r.bottom,r.height,innerHeight]}})()")
+            assert c[0] == "fixed" and c[2] >= 44 and c[1] <= c[3], (w, sel, c)
+            dark, size = _painted(p, sel)
+            assert dark >= 40, (w, sel, scroll, "버튼 글자·테두리가 화면에 그려지지 않음(가려짐)", dark, size)   # 가려지면 흰 바탕만 남아 0에 가깝다
     assert p.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
-    assert float(p.evaluate("parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom)")) >= 72   # 고정 바에 본문이 가려지지 않는다
+    assert float(p.evaluate("parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom)")) >= 72
     before = p.inner_text("#dash-span")
     p.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-    p.click("#dash-next")                                                                                # 맨 아래에서도 눌린다(다른 요소가 가리지 않음)
+    p.click("#dash-next")
     p.wait_for_function(f"(document.getElementById('dash-span')||{{}}).textContent!=={before!r}", timeout=60000)
-    assert p.inner_text("#dash-span") != before
+    after = p.inner_text("#dash-span")
+    assert after != before
+    p.click("#dash-prev")                                                                                # 이전 해도 작동
+    p.wait_for_function(f"(document.getElementById('dash-span')||{{}}).textContent==={before!r}", timeout=60000)
+    ctx.close()
+
+
+def test_real_ui_at_1000px_year_buttons_stay_in_the_control_bar(browser, one):
+    ctx = browser.new_context(viewport={"width": 1000, "height": 900})
+    p = ctx.new_page()
+    p.goto(one["base"] + "/consult.html")
+    analyze(p, kind="year", y1="2027")
+    p.wait_for_selector("#dash-prev")
+    assert p.evaluate("getComputedStyle(document.querySelector('#dash-prev')).position") != "fixed"
+    dark, size = _painted(p, "#dash-next")
+    assert dark >= 40, (dark, size)
+    ctx.close()
+
+
+@pytest.mark.parametrize("page_name", ["index.html", "consult.html"])
+@pytest.mark.parametrize("w", [1440, 360])
+def test_first_tab_shows_skip_link_above_the_header_and_enter_moves_to_main(browser, one, page_name, w):
+    ctx = browser.new_context(viewport={"width": w, "height": 900})
+    p = ctx.new_page()
+    p.goto(one["base"] + "/" + page_name)
+    p.wait_for_timeout(300)
+    p.keyboard.press("Tab")
+    assert p.evaluate("document.activeElement.classList.contains('skip')")
+    top = p.evaluate("(()=>{const r=document.activeElement.getBoundingClientRect();const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e===document.activeElement||document.activeElement.contains(e)})()")
+    assert top                                                                                          # 링크 중심의 최상단 요소가 링크 자신(헤더에 가려지지 않음)
+    dark, size = _painted(p, ".skip")
+    assert dark >= 40, (page_name, w, dark, size)                                                       # 문구가 실제로 그려진다
+    p.keyboard.press("Enter")
+    assert p.evaluate("location.hash") == "#main"
+    p.keyboard.press("Tab")
+    assert p.evaluate("!!document.activeElement.closest('main')")                                       # 다음 포커스는 본문 안
     ctx.close()
