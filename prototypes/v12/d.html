@@ -21,7 +21,7 @@ h1,h2,.lead,.row .t,.pair div,.note{word-break:keep-all;overflow-wrap:break-word
 .gj{display:inline-flex;gap:1px;font-family:"Noto Serif KR",serif;font-weight:700}
 .hd{position:sticky;top:0;z-index:10;background:var(--surf);border-bottom:1px solid var(--line)}
 .hd .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:0 24px;min-height:56px}
-.brand{font:700 20px "Noto Serif KR",serif;color:var(--acc);text-decoration:none;letter-spacing:.05em}
+.brand{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font:700 20px "Noto Serif KR",serif;color:var(--acc);text-decoration:none;letter-spacing:.05em}
 nav.m{display:flex;gap:2px;margin-left:auto}
 nav.m a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 14px;text-decoration:none;color:var(--mute);font-size:15.5px;border-bottom:3px solid transparent}
 nav.m a[aria-current=page]{color:var(--ink);font-weight:700;border-bottom-color:var(--acc)}
@@ -77,7 +77,8 @@ ul.rows li{border-bottom:1px solid var(--line)}ul.rows li:last-child{border:0}
 .seg button{min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:var(--surf);border-radius:99px;font-size:15.5px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
 .panel{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
-.panel p{margin:0 0 10px}.panel small{display:block;font-size:13px;font-weight:700;color:var(--acc)}
+.panel p{margin:0 0 10px}.panel .th{font:700 14px "Noto Sans KR";color:var(--mute);margin:14px 0 4px}.panel .thl{margin:0;padding-left:20px;font-size:15.5px;line-height:1.7}
+.panel small{display:block;font-size:13px;font-weight:700;color:var(--acc)}
 details{border-top:1px solid var(--line);margin-top:16px}
 details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--acc);list-style:none;gap:8px}
 details>summary::before{content:"▸";font-size:13px}details[open]>summary::before{content:"▾"}
@@ -87,7 +88,9 @@ details h3{font-size:14px;margin:12px 0 2px;color:var(--mute);font-weight:500}
 ul.mo{list-style:none;margin:0;padding:0;background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}
 ul.mo>li{border-bottom:1px solid var(--line)}ul.mo>li:last-child{border:0}
 ul.mo details{margin:0;border:0}
-ul.mo summary{padding:6px 14px;min-height:56px;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center}
+ul.mo summary{padding:6px 14px;min-height:56px;display:grid;grid-template-columns:1fr auto 20px;gap:0 10px;align-items:center}
+ul.mo summary::after{content:"▾";color:var(--acc);font-size:14px;grid-column:3;grid-row:1}ul.mo details[open] summary::after{content:"▴"}
+ul.mo summary small{grid-column:1/3}
 ul.mo summary::before{display:none}
 ul.mo summary span{font-size:15.5px}ul.mo summary small{font-size:13.5px;color:var(--mute);grid-column:1}
 ul.mo .bd{padding:0 14px 14px;font-size:15.5px;line-height:1.7}
@@ -99,12 +102,12 @@ table.nat{border-collapse:collapse;text-align:center;margin:8px 0}
 .el-wood{color:#2b7a4b}.el-fire{color:#b23b2b}.el-earth{color:#85641a}.el-metal{color:#55606c}.el-water{color:#285a8d}
 @media(max-width:999px){.shell{padding:0 16px}.hd .in{padding:0 16px;gap:8px;min-height:50px}nav.m a{padding:0 9px;font-size:14.5px}.brand{font-size:18px}
  main{padding:18px 0 110px}h1{font-size:25px}h2{font-size:19px}.lead{font-size:17px}.layout.two{grid-template-columns:1fr}.aside.pcaside{display:none}}
-@media(max-width:380px){nav.m a{padding:0 7px;font-size:14px}.hd .in{gap:4px}}
+@media(max-width:380px){nav.m a{padding:0 4px;font-size:13.5px;min-width:44px}.hd .in{gap:2px;padding:0 10px}.brand{font-size:17px}}
 </style>
 </head>
 <body>
 <header class="hd"><div class="in"><a class="brand" href="#/home">明理</a>
-<nav class="m" id="nav" aria-label="주 메뉴"><a href="#/home" data-n="home">홈</a><a href="#/life" data-n="life">시기</a><a href="#/year/2026" data-n="year">올해</a><a href="#/saju" data-n="saju">사주</a><a href="#/basis" data-n="basis">근거</a></nav></div></header>
+<nav class="m" id="nav" aria-label="주 메뉴"><a href="#/home" data-n="home">홈</a><a href="#/life" data-n="life">시기</a><a href="#/year/2026" data-n="year">연도 풀이</a><a href="#/saju" data-n="saju">사주</a><a href="#/basis" data-n="basis">근거</a></nav></div></header>
 <div class="shell"><div class="layout" id="layout"><div class="aside pcaside" id="aside" hidden></div><main id="main" tabindex="-1"></main></div></div>
 <script src="data/atlas.js"></script>
 <script src="common.js"></script>
@@ -120,11 +123,13 @@ const dRange=(g)=>`${fmt(g.start).slice(0,7)}~${g.order===6?'2049.12':fmt(g.end)
 const gname=(g)=>g.pillar?`${hangul(g.pillar)} 대운`:'대운 이전(소운 전)';
 function daeunYears(g){const out=[];for(let y=MIN_Y;y<=MAX_Y;y++){const ys=new Date(y,1,4),ye=new Date(y+1,1,3,23,59);if(g.start<=ye&&new Date(g.end.getTime()+864e5)>=ys)out.push(y)}return out}
 const daeunsOfYear=(y)=>daeun.filter(g=>daeunYears(g).includes(y));
-const yAge=(y)=>{const a=ageAt(new Date(y,1,4)),b=ageAt(new Date(y+1,1,3));return a===b?`만 ${a}세`:`만 ${a}~${b}세`};
+const yAge=(y)=>{const a=ageAt(new Date(y,1,4)),b=ageAt(new Date(y+1,1,3));if(a<0)return `출생~만 ${b}세`;return a===b?`만 ${a}세`:`만 ${a}~${b}세`};
 const sentence1=(s)=>{const i=s.indexOf('다. ');return i>0?s.slice(0,i+2):s};
 const toneChip=(t)=>{const x=tone(t);return `<span class="chip ${x.cls}">${x.sym} ${x.label}</span>`};
 const yrsElapsed=Math.floor((NOW-current.start)/(365.25*864e5));
-function route(){const h=(location.hash||'#/home').slice(2).split('/');return {name:h[0]||'home',arg:h[1]}}
+function route(){const h=(location.hash||'#/home').slice(2).split('/');return {name:h[0]||'home',arg:h[1],ctx:h[2]}}
+const ctxOf=(y,ctx)=>{const gs=daeunsOfYear(y);return gs.find(g=>String(g.order)===String(ctx))||gs[gs.length-1]};
+const yh=(y,g)=>`#/year/${y}${g?'/'+g.order:''}`;
 /* ---------- 연표(목록) ---------- */
 function lifeList(selOrder){const rows=daeun.map(g=>{
   const cur=g===current;const sel=g.order===selOrder;
@@ -134,7 +139,7 @@ function lifeList(selOrder){const rows=daeun.map(g=>{
 /* ---------- 화면 ---------- */
 function home(){const b=A.y2026.overall;const t=b.tone;
  return `<div class="col"><p class="ctx">현재 시기 · <b>${fmt(current.start).slice(0,7)}–${fmt(current.end).slice(0,7)}</b> · ${hangul(current.pillar)} 대운 · <span class="nw">만 ${ageAt(NOW)}세</span></p>
- <h1 tabindex="-1" id="h1">${esc(sentence1(b.headline))}</h1>
+ <h1 tabindex="-1" data-h1>${esc(sentence1(b.headline))}</h1>
  <div class="pair"><div class="s"><b>힘을 받는 쪽</b>${esc(b.signals.support.join(', '))}</div><div class="c"><b>점검할 쪽</b>${esc(b.signals.tension.join(', '))}</div></div>
  <div class="btns"><a class="btn" href="#/year/2026">올해 자세히</a><a class="btn alt" href="#/life">다른 시기 살펴보기</a></div>
  <a class="link" href="#/saju"><span>나의 사주 요약 — 원국·계산 기준</span><span aria-hidden="true">›</span></a>
@@ -142,68 +147,74 @@ function home(){const b=A.y2026.overall;const t=b.tone;
  <p class="ctx" style="margin-top:14px">전통 명리학의 읽는 방식이며 예측이 아닙니다. 대운 ${yrsElapsed}년 경과(${yrsElapsed+1}년 차), 교체까지 ${nx.y}년 ${nx.m}개월.</p></div>`}
 function daeunBody(g,full){
  const ys=daeunYears(g);
- if(!g.pillar)return `<div class="col"><p class="ctx"><a href="#/life">인생 전체</a> › 소운 전</p><h1 tabindex="-1" id="h1">첫 대운 시작 전 (0~${g.endAge-1}세)</h1><div class="note">이 구간(소운)은 아직 계산하지 않아 해석이 없습니다. 첫 대운은 ${fmt(daeun[1].start)}에 시작합니다.</div><div class="btns"><a class="btn" href="#/daeun/1">첫 대운 보기</a></div></div>`;
+ if(!g.pillar)return `<div class="col"><p class="ctx"><a href="#/life">인생 전체</a> › 소운 전</p><h1 tabindex="-1" data-h1>첫 대운 시작 전 (0~${g.endAge-1}세)</h1><div class="note">이 구간(소운)은 아직 계산하지 않아 해석이 없습니다. 첫 대운은 ${fmt(daeun[1].start)}에 시작합니다.</div><div class="btns"><a class="btn" href="#/daeun/1">첫 대운 보기</a></div></div>`;
  const prev=daeun.find(x=>x.order===g.order-1),next=daeun.find(x=>x.order===g.order+1);
  return `<div class="col"><p class="ctx"><a href="#/life">인생 전체</a> › <b>${hangul(g.pillar)} 대운</b></p>
- <h1 tabindex="-1" id="h1">${span(g)} · ${hangul(g.pillar)} 대운 ${g===current?'<span class="chip mix" style="vertical-align:middle">지금</span>':''}</h1>
+ <h1 tabindex="-1" data-h1>${span(g)} · ${hangul(g.pillar)} 대운 ${g===current?'<span class="chip mix" style="vertical-align:middle">지금</span>':''}</h1>
  <dl class="fact"><dt>기간</dt><dd>${fmt(g.start)} ~ ${g.order===6?'2049.12(조회 범위 끝)':fmt(g.end)}</dd><dt>천간의 역할</dt><dd>${GOD_KO[g.god]} — ${GROUP_PLAIN[g.group]}</dd>${next?`<dt>다음 교체</dt><dd>${fmt(next.start)} → ${hangul(next.pillar)} 대운</dd>`:''}</dl>
- <div class="note">이 시기 전체를 하나로 풀이한 글은 제공하지 않습니다. 해마다의 풀이를 이어서 읽어 주세요.<details style="border:0;margin:0"><summary>왜 제공하지 않나요?</summary><p style="margin:0 0 8px;font-size:15px">10년 전체를 풀이하는 규칙이 고전 대조를 마치지 않았고, 해별 결과를 합쳐 만들면 근거가 없는 문장이 되기 때문입니다.</p></details></div>
+${g===current?`<div class="btns" style="margin-top:4px"><a class="btn" href="${yh(NOW_YEAR,g)}">올해 풀이 바로 보기</a></div>`:''}
  <h2>이 시기의 연도별 풀이</h2>
  <ul class="rows">${ys.map(y=>{const yt=V12.yearTone(y);const t=yt?tone(yt.tone):null;const both=daeunsOfYear(y).length>1;
-   return `<li><a class="row ${y===NOW_YEAR?'now':''}" href="#/year/${y}" aria-label="${y}년, ${hangul(A.years[y].sewun)}년, ${yAge(y)}${t?', '+t.label:''}${both?', 대운 교체 해':''}"><span class="a">${y}<br>${yAge(y).replace('만 ','')}</span><span class="t">${hangul(A.years[y].sewun)}년${both?'<small>이 해에 대운이 바뀜(8월 8일 전후)</small>':''}${yt&&!both?`<small>${esc(yt.line)}</small>`:''}</span>${t?`<span class="chip ${t.cls}">${t.sym} ${t.label}</span>`:'<span></span>'}</a></li>`}).join('')}</ul>
+   return `<li><a class="row ${y===NOW_YEAR?'now':''}" href="${yh(y,g)}" aria-label="${y}년, ${hangul(A.years[y].sewun)}년, ${yAge(y)}${t?', '+t.label:''}${both?', 대운 교체 해':''}"><span class="a">${y}<br>${yAge(y).replace('만 ','')}</span><span class="t">${hangul(A.years[y].sewun)}년${both?'<small>이 해에 대운이 바뀜(8월 8일 전후)</small>':''}${yt&&!both?`<small>${esc(yt.line)}</small>`:''}</span>${t?`<span class="chip ${t.cls}">${t.sym} ${t.label}</span>`:'<span></span>'}</a></li>`}).join('')}</ul>
+ <div class="note">이 시기 전체를 하나로 풀이한 글은 제공하지 않습니다. 해마다의 풀이를 이어서 읽어 주세요.<details style="border:0;margin:0"><summary>왜 제공하지 않나요?</summary><p style="margin:0 0 8px;font-size:15px">10년 전체를 풀이하는 규칙이 고전 대조를 마치지 않았고, 해별 결과를 합쳐 만들면 근거가 없는 문장이 되기 때문입니다.</p></details></div>
  <p class="ctx" style="margin-top:8px">해는 입춘(2월 4일 무렵)에 바뀌고, 대운은 8월 8일 무렵 바뀌어서 같은 해가 두 대운에 걸칠 수 있습니다.</p>
  <div class="btns">${prev?`<a class="btn alt" href="#/daeun/${prev.order}">‹ ${prev.pillar?hangul(prev.pillar)+' 대운':'소운 전'}</a>`:''}${g!==current?`<a class="btn alt" href="#/daeun/${current.order}">현재 시기로</a>`:''}${next?`<a class="btn alt" href="#/daeun/${next.order}">${hangul(next.pillar)} 대운 ›</a>`:''}</div></div>`}
 const LAB={natal:'타고난 구조',period:'올해의 흐름',relation:'관계',contrast:'함께 볼 점'};
-function domPanel(k){const b=A.y2026[k];return `<p style="margin-bottom:8px">${toneChip(b.tone)}</p><p>${esc(b.headline)}</p>${(b.story_parts||[]).slice(0,3).map(p=>`<p><small>${LAB[p.kind]||''}</small>${esc(p.text)}</p>`).join('')}`}
-function yearPage(y){
- if(!(y>=MIN_Y&&y<=MAX_Y))return `<div class="col"><h1 tabindex="-1" id="h1">조회할 수 없는 연도입니다</h1><div class="note">조회 가능 범위는 ${MIN_Y}~${MAX_Y}년입니다.</div><div class="btns"><a class="btn" href="#/year/${NOW_YEAR}">올해로</a></div></div>`;
- const gs=daeunsOfYear(y);const s=A.years[y];const yt=V12.yearTone(y);
- const ctx=`<p class="ctx"><a href="#/daeun/${gs[gs.length-1].order}">${gs.map(g=>g.pillar?hangul(g.pillar)+' 대운':'소운 전').join(' · ')}</a> › <b>${y}년</b> <a href="#/daeun/${gs[gs.length-1].order}" style="margin-left:8px">시기 변경</a></p>`;
+function domPanel(k){const b=A.y2026[k];const body=(b.story_parts&&b.story_parts.length)?b.story_parts.map(p=>({k:LAB[p.kind]||'',t:p.text})):(b.story||[]).map(t=>({k:'',t}));
+ const seen=body.map(x=>x.t);const extra=(b.counter||[]).filter((t,i,arr)=>!seen.includes(t)&&arr.indexOf(t)===i);
+ return `<p style="margin-bottom:8px">${toneChip(b.tone)}</p><p>${esc(b.headline)}</p>${body.map(x=>`<p>${x.k?`<small>${x.k}</small>`:''}${esc(x.t)}</p>`).join('')}${extra.length?`<p><small>함께 볼 점</small>${extra.map(esc).join('<br>')}</p>`:''}${(b.think||[]).length?`<h3 class="th">생각해 볼 점</h3><ul class="thl">${b.think.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`}
+function yearPage(y,ctxArg){
+ if(!(y>=MIN_Y&&y<=MAX_Y))return `<div class="col"><h1 tabindex="-1" data-h1>조회할 수 없는 연도입니다</h1><div class="note">조회 가능 범위는 ${MIN_Y}~${MAX_Y}년입니다.</div><div class="btns"><a class="btn" href="#/year/${NOW_YEAR}">올해로</a></div></div>`;
+ const gs=daeunsOfYear(y);const s=A.years[y];const yt=V12.yearTone(y);const cg=ctxOf(y,ctxArg);
+ const names=gs.map((g,i)=>`<a href="#/daeun/${g.order}">${g.pillar?hangul(g.pillar)+' 대운':'소운 전'}${gs.length>1?(i===0?'(교체 전)':'(교체 후)'):''}</a>`).join(' · ');
+ const ctx=`<p class="ctx">${names} › <b>${y}년</b></p>`;
+ const swap=gs.length>1?`<p class="ctx">이 해 ${gs[1].start.getMonth()+1}월 ${gs[1].start.getDate()}일 무렵 ${gs[0].pillar?hangul(gs[0].pillar):'소운 전'} 대운에서 ${hangul(gs[1].pillar)} 대운으로 바뀝니다.</p>`:'';
  const ban=y!==NOW_YEAR?`<div class="banner"><span>지금(${NOW.getFullYear()}.${NOW.getMonth()+1}.${NOW.getDate()})이 아닌 <b>${y}년</b>을 보고 있습니다.</span><a href="#/year/${NOW_YEAR}">올해로 돌아가기</a></div>`:'';
- const bar=`<nav class="yb" aria-label="연도 이동"><a href="#/year/${y-1}" ${y<=MIN_Y?'aria-disabled="true" tabindex="-1"':''}>‹ ${y-1}</a><a class="mid" href="#/year/${NOW_YEAR}" ${y===NOW_YEAR?'aria-current="true"':''}>${y===NOW_YEAR?'올해(지금)':'올해로'}</a><a href="#/year/${y+1}" ${y>=MAX_Y?'aria-disabled="true" tabindex="-1"':''}>${y+1} ›</a></nav>`;
- const head=`${ctx}${ban}<p class="ctx">${yAge(y)} · ${hangul(s.sewun)}년(${s.sewun}) · 입춘~다음 입춘</p>`;
+ const inCtx=(yy)=>daeunYears(cg).includes(yy)?cg:null;
+ const bar=`<nav class="yb" aria-label="연도 이동"><a href="${yh(y-1,inCtx(y-1))}" ${y<=MIN_Y?'aria-disabled="true" tabindex="-1"':''}>‹ ${y-1}</a><a class="mid" href="#/year/${NOW_YEAR}" ${y===NOW_YEAR?'aria-current="true"':''}>${y===NOW_YEAR?'올해(지금)':'올해로'}</a><a href="${yh(y+1,inCtx(y+1))}" ${y>=MAX_Y?'aria-disabled="true" tabindex="-1"':''}>${y+1} ›</a></nav>`;
+ const head=`${ctx}${ban}<p class="ctx">${yAge(y)} · ${hangul(s.sewun)}년(${s.sewun}) · 입춘~다음 입춘</p>${swap}`;
  if(y!==2026){const t=yt?tone(yt.tone):null;
-  return `<div class="col">${head}<h1 tabindex="-1" id="h1">${yt?esc(yt.line):hangul(s.sewun)+'년'}</h1>${t?`<p>${toneChip(yt.tone)}${yt.caution?` <span style="margin-left:6px">유의: ${esc(yt.caution)}</span>`:''}</p>`:''}
+  return `<div class="col">${head}<h1 tabindex="-1" data-h1>${yt?esc(yt.line):hangul(s.sewun)+'년'}</h1>${t?`<p>${toneChip(yt.tone)}${yt.caution?` <span style="margin-left:6px">유의: ${esc(yt.caution)}</span>`:''}</p>`:''}
   <div class="note">${yt?'':'이 해는 시안의 요약 범위(2026~2035) 밖입니다. '}상세 풀이(분야·월·근거)는 이 시안에서 2026년만 담았습니다. 실제 서비스는 이 해도 2026년과 같은 깊이로 엽니다.</div>${bar}</div>`}
  const o=A.y2026.overall,w=A.y2026_why;const k=D.dom||'overall';const b=A.y2026[k];const lab={natal:'타고난 구조',period:'올해의 흐름',relation:'관계',contrast:'함께 볼 점'};
  const items=A.y2026_months['2026'].items;
- return `<div class="col">${head}<h1 tabindex="-1" id="h1">${esc(sentence1(o.headline))}</h1>
+ return `<div class="col">${head}<h1 tabindex="-1" data-h1>${esc(sentence1(o.headline))}</h1>
  <p>${toneChip(o.tone)}</p>
  <div class="pair"><div class="s"><b>힘을 받는 쪽</b>${esc(o.signals.support.join(', '))}</div><div class="c"><b>점검할 쪽</b>${esc(o.signals.tension.join(', '))}</div></div>
  <details><summary>왜 이렇게 읽나요?</summary><h3>타고난 사주에서</h3><ul>${w.natal.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>올해 흐름에서</h3><ul>${w.period.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>반대되는 근거</h3><ul>${w.against.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="note">${esc(w.nature)}</div></details>
  <h2>분야별 해석</h2>
  <div class="seg" role="group" aria-label="분야 선택">${DOM_ORDER.map(d=>`<button type="button" data-dom="${d}" aria-pressed="${d===k}">${esc(A.y2026[d].name.replace('건강 관련 전통 해석','건강(전통 해석)'))}</button>`).join('')}</div>
  <div class="panel" id="domPanel">${domPanel(k)}</div>
- <h2>월별 구간 <span class="ctx" style="font-weight:400;font-size:14px">절기 기준 ${items.length}구간</span></h2>
+ <h2>월별 종합 흐름 <span class="ctx" style="font-weight:400;font-size:14px">절기 기준 ${items.length}구간 · 분야와 무관한 종합 변화</span></h2>
  <ul class="mo">${items.map(m=>`<li><details><summary><span>${esc(m.span)}</span><span class="ctx" style="margin:0">${esc(m.pillar_ko)}월</span><small>${esc(m.term||'')}${m.term_at?' '+esc(m.term_at):''}${m.carry_in?' · 전해 기운 적용 구간':''}</small></summary><div class="bd"><p style="margin:0 0 6px">기운: ${esc(m.god)}</p>${((m.changes&&m.changes.overall)||[]).map(c=>`<p style="margin:0 0 6px">${esc(c.text)}</p>`).join('')}${(m.notes||[]).map(n=>`<p class="ctx" style="margin:0">${esc(n)}</p>`).join('')}${m.relations&&m.relations.length?`<p class="ctx" style="margin:6px 0 0">관계: ${m.relations.map(r=>esc(r.kind)+'('+esc(r.where)+')').join(', ')}</p>`:''}</div></details></li>`).join('')}</ul>
  <p class="ctx" style="margin-top:8px">달력 연도(1월~12월) 안을 절기로 나눈 구간이라 연초·연말 일부 구간이 포함되어 ${items.length}개입니다. 월별 좋고 나쁨은 판정하지 않습니다.</p>
  <details><summary>한계와 계산 상태</summary><ul>${A.limits.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>${bar}</div>`}
 function saju(){const n=A.natal;
- return `<div class="col"><h1 tabindex="-1" id="h1">나의 사주</h1><table class="nat"><thead><tr>${['시주','일주','월주','년주'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody><tr>${['hour','day','month','year'].map(c=>`<td class="${c==='day'?'day':''}">${ganji(n[c])}</td>`).join('')}</tr><tr>${['hour','day','month','year'].map(c=>`<td class="ctx">${hangul(n[c])}</td>`).join('')}</tr></tbody></table>
+ return `<div class="col"><h1 tabindex="-1" data-h1>나의 사주</h1><table class="nat"><thead><tr>${['시주','일주','월주','년주'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody><tr>${['hour','day','month','year'].map(c=>`<td class="${c==='day'?'day':''}">${ganji(n[c])}</td>`).join('')}</tr><tr>${['hour','day','month','year'].map(c=>`<td class="ctx">${hangul(n[c])}</td>`).join('')}</tr></tbody></table>
  <dl class="fact"><dt>나(일간)</dt><dd><b class="el-${el(n.day[0])}">${n.day[0]}(${EL_KO[el(n.day[0])]})</b></dd><dt>계산 상태</dt><dd>${esc(A.calc.title.replace('계산 상태: ',''))}</dd></dl>
  <ul>${A.calc.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
  <div class="note">성향·강점·주의, 오행 분포, 구조 분석은 본 개발 단계에서 이 화면에 들어갑니다(시안에는 없음).</div></div>`}
 function basis(){const L=A.verification_levels;const nm={ASTRO_VERIFIED:'천문 계산',PILLARS_VERIFIED:'네 기둥',PROFILE_VERIFIED:'계산 프로필',DAEUN_VERIFIED:'대운 기산',LUNAR_VERIFIED:'음력 변환'};
- return `<div class="col"><h1 tabindex="-1" id="h1">근거와 한계</h1><dl class="fact">${Object.keys(nm).map(k=>`<dt>${nm[k]}</dt><dd class="${L[k]?'opp':'cau'}">${L[k]?'● 확인':'○ 독립 검증 전'}</dd>`).join('')}</dl>
+ return `<div class="col"><h1 tabindex="-1" data-h1>근거와 한계</h1><dl class="fact">${Object.keys(nm).map(k=>`<dt>${nm[k]}</dt><dd class="${L[k]?'opp':'cau'}">${L[k]?'● 확인':'○ 독립 검증 전'}</dd>`).join('')}</dl>
  <div class="note"><b>대운 시작일은 서비스마다 며칠 다를 수 있습니다.</b> 3일=1년, 1년=360일, 내림, 절입 시각 기준으로 계산합니다.</div>
  <div class="note"><b>조회 범위.</b> 1985~2049년(만 64세)까지 조회합니다. 소운과 2050년 이후는 계산하지 않습니다.</div><ul>${A.limits.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`}
 /* ---------- 렌더 ---------- */
 function render(){const r=route();let body='',aside='',two=false;
  if(r.name==='home')body=home();
- else if(r.name==='life'){two=true;aside=`<h2>인생 전체</h2>${lifeList(current.order)}`;body=`<div class="pconly">${daeunBody(current)}</div><div class="mobonly col"><p class="ctx">인생 전체 · 만 ${ageAt(NOW)}세</p><h1 tabindex="-1" id="h1">시기 탐색</h1><p class="ctx">조회 가능 범위는 2049년(만 64세)까지입니다.</p><div class="btns" style="margin-top:0"><a class="btn alt" href="#/daeun/${current.order}">현재 시기로</a></div>${lifeList(current.order)}</div>`}
+ else if(r.name==='life'){two=true;aside=`<h2>인생 전체</h2>${lifeList(current.order)}`;body=`<div class="pconly">${daeunBody(current)}</div><div class="mobonly col"><p class="ctx">인생 전체 · 만 ${ageAt(NOW)}세</p><h1 tabindex="-1" data-h1>시기 탐색</h1><p class="ctx">조회 가능 범위는 2049년(만 64세)까지입니다.</p><div class="btns" style="margin-top:0"><a class="btn alt" href="#/daeun/${current.order}">현재 시기로</a><a class="btn" href="${yh(NOW_YEAR,current)}">올해 풀이 바로 보기</a></div>${lifeList(current.order)}</div>`}
  else if(r.name==='daeun'){const o=r.arg===undefined||r.arg===''||!/^\d+$/.test(r.arg)?null:+r.arg;const g=daeun.find(x=>x.order===o);
-  if(!g)body=`<div class="col"><h1 tabindex="-1" id="h1">없는 시기입니다</h1><div class="btns"><a class="btn" href="#/life">인생 전체로</a></div></div>`;
+  if(!g)body=`<div class="col"><h1 tabindex="-1" data-h1>없는 시기입니다</h1><div class="btns"><a class="btn" href="#/life">인생 전체로</a></div></div>`;
   else{two=true;aside=`<h2>인생 전체</h2>${lifeList(g.order)}`;body=daeunBody(g)}}
  else if(r.name==='year'){const y=/^\d+$/.test(r.arg||'')?+r.arg:NOW_YEAR;
-  if(y>=MIN_Y&&y<=MAX_Y){const gs=daeunsOfYear(y);two=true;aside=`<h2>${gs[gs.length-1].pillar?hangul(gs[gs.length-1].pillar)+' 대운의 해':'이 시기의 해'}</h2><ul class="rows">${daeunYears(gs[gs.length-1]).map(yy=>`<li><a class="row ${yy===NOW_YEAR?'now':''}" href="#/year/${yy}" ${yy===y?'aria-current="true"':''} style="grid-template-columns:56px 1fr"><span class="a">${yy}</span><span class="t">${hangul(A.years[yy].sewun)}년</span></a></li>`).join('')}</ul>`}
-  body=yearPage(y)}
+  if(y>=MIN_Y&&y<=MAX_Y){const cg=ctxOf(y,r.ctx);two=true;aside=`<h2>${cg.pillar?hangul(cg.pillar)+' 대운의 해':'이 시기의 해'}</h2><ul class="rows">${daeunYears(cg).map(yy=>`<li><a class="row ${yy===NOW_YEAR?'now':''}" href="${yh(yy,cg)}" ${yy===y?'aria-current="true"':''} style="grid-template-columns:56px 1fr"><span class="a">${yy}</span><span class="t">${hangul(A.years[yy].sewun)}년</span></a></li>`).join('')}</ul>`}
+  body=yearPage(y,r.ctx)}
  else if(r.name==='saju')body=saju();else if(r.name==='basis')body=basis();else body=home();
  $('#main').innerHTML=body;const as=$('#aside');as.innerHTML=aside;as.hidden=!aside;$('#layout').classList.toggle('two',two);
  $$('#nav a').forEach(a=>{const n=a.dataset.n;const on=n===r.name||(n==='life'&&r.name==='daeun');a.toggleAttribute('aria-current',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $$('[data-dom]').forEach(b=>b.onclick=()=>{D.dom=b.dataset.dom;$$('[data-dom]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#domPanel').innerHTML=domPanel(D.dom)});
 }
 let last='';
-function onHash(){render();if(location.hash!==last){last=location.hash;const h=$('#h1');if(h&&!window.__noFocus){h.focus({preventScroll:true});scrollTo(0,0)}}}
+function onHash(){render();if(location.hash!==last){last=location.hash;const h=$$('main h1').find(e=>e.offsetParent!==null);if(h&&!window.__noFocus){h.focus({preventScroll:true});scrollTo(0,0)}}}
 addEventListener('hashchange',onHash);onHash();
 </script>
 </body>
