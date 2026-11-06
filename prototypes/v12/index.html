@@ -6,7 +6,7 @@ body{margin:0;background:#f4f4f1;color:#1d2229;font:16px/1.6 "Noto Sans KR","Mal
 .w{max-width:1280px;margin:0 auto;padding:28px 20px 80px}
 h1{font-size:26px;margin:0 0 4px}p.s{color:#566070;margin:0 0 22px}
 .warn{background:#fbf3dd;border:1px solid #e4cf93;border-radius:8px;padding:10px 14px;font-size:14.5px;margin:0 0 22px}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .c{background:#fff;border:1px solid #d9dde3;border-radius:10px;padding:16px}
 .c h2{font-size:18px;margin:0 0 2px}.c p{margin:0 0 10px;font-size:14.5px;color:#566070}
 .l a{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border:1.5px solid #2d4f7c;border-radius:99px;color:#2d4f7c;text-decoration:none;font-size:14px;font-weight:700}
@@ -22,7 +22,7 @@ h3{font-size:15px;margin:26px 0 8px}
 <h3>참고 · 현재 서비스 화면(같은 합성 명식, 입력 직후)</h3>
 <div class="cur"><img src="shots/current_result_1440.png" alt="현행 1440"><img src="shots/current_result_360.png" alt="현행 360"></div>
 <script>
-const C=[['a','A · 명반','분석 중심형. 원국·대운·세운·월운을 한 표에서 고르고, 오른쪽 패널에서 해석과 근거를 읽는다.'],['b','B · 연대기','이야기 중심형. 대운 하나가 한 장. 목차와 책 같은 읽기 흐름.'],['c','C · 나침반','통합형. 항상 위에 있는 시간 띠(인생→대운→해→월)로 이동하고, 쉽게/근거 함께를 전환한다.']];
+const C=[['a','A · 명반','분석 중심형. 원국·대운·세운·월운을 한 표에서 고르고, 오른쪽 패널에서 해석과 근거를 읽는다.'],['b','B · 연대기','이야기 중심형. 대운 하나가 한 장. 목차와 책 같은 읽기 흐름.'],['c','C · 나침반','통합형. 위쪽 시간 띠(인생→대운→해→월)로 이동하고, 쉽게/근거 함께를 전환한다. (스크롤 시 띠는 사라짐)'],['d','D · 지금에서 펼치는 인생','검토 반영안. 홈은 한 문장 답, 시기는 세로 연표→연도 목록, 근거는 문장 가까이 펼침, 연도 이동 바 고정. 53개 동작 점검 통과(사용성 검증 아님).']];
 const V=[['home','첫 화면'],['life','인생 전체'],['daeun','대운 상세'],['year','연도 해석']];
 document.getElementById('g').innerHTML=C.map(([k,n,d])=>`<div class="c"><h2>${n}</h2><p>${d}</p><div class="l">${V.map(([v,t])=>`<a href="${k}.html#/${v==='daeun'?'daeun/4':v==='year'?'year/2026':v}">${t}</a>`).join('')}</div><div class="t"><img src="shots/${k}_home_1440.png" alt=""><img src="shots/${k}_home_360.png" alt=""></div></div>`).join('');
 </script></div></body></html>
