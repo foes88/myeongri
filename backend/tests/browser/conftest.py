@@ -207,3 +207,11 @@ def assert_verdict_layout(page):
     assert not bad, bad[:5]
     first_h = page.evaluate("document.querySelector('#verdict h2').textContent")
     assert first_h and "핵심 해석" not in first_h
+
+
+def open_year(page):
+    """v12 2단계: 결과의 첫 화면은 '홈'이다. 연도 풀이 화면의 요소(변화·분야·월별 등)를 보는 점검은 여기서 연도 풀이로 들어간다."""
+    page.wait_for_selector("#dash[data-view]", state="attached", timeout=60000)
+    if page.evaluate("document.getElementById('dash').dataset.view") == "home":
+        page.click("#dash-open-year")
+    page.wait_for_function("document.getElementById('dash').dataset.view==='year'")

@@ -34,7 +34,10 @@ h1{font-size:var(--v12-fs-h1);line-height:var(--v12-lh-title)}
 @media (max-width:999px){
   /* 바닥 띠와 버튼은 같은 쌓임 맥락(.dash-bar 안)에 둔다. 띠를 body 에 두면 .dash-bar(sticky, z-index:20)가 만든 맥락 안의 버튼이 띠 아래로 가려진다(561~999px) */
   body.has-dash .dash-bar::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--v12-bar-h);background:var(--v12-surface);border-top:1px solid var(--v12-line);z-index:29;pointer-events:none}
-  body.has-dash #dash-prev,body.has-dash #dash-next{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;min-height:48px;width:calc(50% - 18px);justify-content:center;background:var(--v12-surface);border:1.5px solid var(--v12-line-strong);border-radius:var(--v12-radius-s);color:var(--v12-accent);font-weight:700}
+  body.has-dash #dash-prev,body.has-dash #dash-today,body.has-dash #dash-next{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;min-height:48px;justify-content:center;background:var(--v12-surface);border:1.5px solid var(--v12-line-strong);border-radius:var(--v12-radius-s);color:var(--v12-accent);font-weight:700;width:calc((100% - 40px) * .3)}
+  body.has-dash #dash-today{left:calc(12px + (100% - 40px) * .3 + 8px);width:calc((100% - 40px) * .4);background:var(--v12-accent);border-color:var(--v12-accent);color:#fff}
+  body.has-dash #dash-today:disabled{background:var(--v12-accent-soft);border-color:var(--v12-accent);color:var(--v12-accent-ink);opacity:1}
+  body.has-dash #dash-today[hidden]{display:none}
   body.has-dash #dash-prev{left:12px}
   body.has-dash #dash-next{right:12px}
   body.has-dash main{padding-bottom:calc(var(--v12-bar-h) + 28px)}
@@ -99,3 +102,31 @@ details.v12-why[open]>summary::before{content:"▾"}
 .v12-yearbar a[aria-disabled="true"]{opacity:.4;pointer-events:none}
 @media (min-width:1000px){.v12-yearbar{position:sticky;left:auto;right:auto;margin-top:24px;padding:10px 0;border:0;border-top:1px solid var(--v12-line);background:var(--v12-bg);max-width:var(--v12-read)}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto !important}}
+
+/* ---- v12 2단계: 결과 화면 = 홈 / 연도 풀이 / 내 사주·근거. 화면은 #dash[data-view] 로 고른다(요소는 모두 DOM 에 있고, 안 보이는 화면의 것만 숨긴다) ---- */
+.dash-views{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--v12-line);margin:10px 0 14px}
+.dash-views a{display:inline-flex;align-items:center;justify-content:center;min-height:var(--v12-touch);min-width:var(--v12-touch);padding:0 14px;color:var(--v12-mute);text-decoration:none;border-bottom:3px solid transparent}
+.dash-views a[aria-current="page"]{color:var(--v12-ink);font-weight:700;border-bottom-color:var(--v12-accent)}
+.dash-ctx{margin:0 0 10px}
+.dash-ctx .ctx-line{margin:0;font-size:var(--v12-fs-small);color:var(--v12-mute)}
+.dash-ctx .ctx-line b{color:var(--v12-ink)}
+.dash-ctx .ctx-line a{display:inline-flex;align-items:center;min-height:var(--v12-touch);min-width:var(--v12-touch)}
+.dash-ctx .ctx-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--v12-now-soft);border:1px solid var(--v12-cau-line);border-radius:var(--v12-radius-s);padding:4px 14px;font-size:.9375rem;margin:4px 0 0}
+.dash-ctx .ctx-banner[hidden]{display:none}
+.dash-ctx .ctx-banner a{color:var(--v12-now);font-weight:700;display:inline-flex;align-items:center;min-height:var(--v12-touch)}
+.dash-home-actions{margin:.2rem 0 1.4rem}
+.dash-home-actions .btns{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 .6rem}
+.dbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:var(--v12-radius-s);background:var(--v12-accent);color:#fff;border:2px solid var(--v12-accent);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.dbtn:hover{background:var(--v12-accent-hover);border-color:var(--v12-accent-hover);color:#fff}
+.dbtn.alt{background:transparent;color:var(--v12-accent)}
+.dbtn.alt:hover{background:var(--v12-accent-soft);color:var(--v12-accent-ink)}
+.dash-links .dlink{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 4px;border-top:1px solid var(--v12-line);border-bottom:1px solid var(--v12-line);text-decoration:none;color:var(--v12-accent);font-weight:500}
+/* 홈: 핵심 문장 + 힘/점검 + 행동 + 시기별 흐름만. 자세한 해석·변화·분야·월별·근거는 연도 풀이로 */
+.dash[data-view="home"] .dash-changes,.dash[data-view="home"] .dash-domains,.dash[data-view="home"] .dash-months,.dash[data-view="home"] #dash-evidence,.dash[data-view="home"] .hero-row,.dash[data-view="home"] .hero-sub{display:none}
+.dash[data-view="year"] .dash-home-actions{display:none}
+/* 내 사주·근거: 근거 상자만 */
+.dash[data-view="basis"]>:not(.dash-bar):not(.dash-views):not(.dash-ctx):not(#dash-evidence){display:none}
+
+.dash-ctx .ctx-line a{justify-content:center}
+/* 모바일: 하단 이동 바에 '올해로' 버튼이 있으므로 띠의 링크는 숨기고 한두 줄로 줄인다(홈의 주요 버튼이 고정 바에 가리지 않게) */
+@media (max-width:999px){.dash-ctx .ctx-banner{padding:2px 10px;font-size:.875rem;line-height:1.5}.dash-ctx .ctx-banner a{display:none}}

@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from tests.browser.conftest import open_year
 from tests.browser.test_oneshot_ui import _login_ui, fill, one, open_page  # noqa: F401  (fixture 재사용)
 
 pytestmark = pytest.mark.browser
@@ -20,6 +21,7 @@ def analyze(p, kind="r5", doms=DOMS5, y1="2027"):
     p.click("#f button[type=submit]")
     p.wait_for_selector("#verdict .dash-conclusion .concl-text", timeout=60000)
     p.wait_for_function("document.querySelectorAll('#dash-dom-panel .dp-head').length===1")
+    open_year(p)
 
 
 def box(p, sel):

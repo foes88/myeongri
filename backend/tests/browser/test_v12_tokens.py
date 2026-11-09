@@ -115,11 +115,13 @@ def test_real_ui_mobile_year_buttons_are_a_visible_fixed_bottom_bar_at_every_wid
     for scroll in ("0", "document.body.scrollHeight"):
         p.evaluate(f"window.scrollTo(0, {scroll})")
         p.wait_for_timeout(250)
-        for sel in ("#dash-prev", "#dash-next"):
+        for sel in ("#dash-prev", "#dash-today", "#dash-next"):
             c = p.evaluate(f"(()=>{{const e=document.querySelector('{sel}');const c=getComputedStyle(e),r=e.getBoundingClientRect();return [c.position,r.bottom,r.height,innerHeight]}})()")
             assert c[0] == "fixed" and c[2] >= 44 and c[1] <= c[3], (w, sel, c)
             dark, size = _painted(p, sel)
             assert dark >= 40, (w, sel, scroll, "버튼 글자·테두리가 화면에 그려지지 않음(가려짐)", dark, size)   # 가려지면 흰 바탕만 남아 0에 가깝다
+    r = p.evaluate("['#dash-prev','#dash-today','#dash-next'].map(s=>{const b=document.querySelector(s).getBoundingClientRect();return [b.left,b.right]})")
+    assert r[0][1] <= r[1][0] and r[1][1] <= r[2][0] and r[0][0] >= 0 and r[2][1] <= w, r                  # 세 버튼이 겹치거나 화면 밖으로 나가지 않는다
     assert p.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
     assert float(p.evaluate("parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom)")) >= 72
     before = p.inner_text("#dash-span")

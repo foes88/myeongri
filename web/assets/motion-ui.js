@@ -20,8 +20,9 @@ function appear(target,o){
   const els=arr(target).filter(Boolean);if(!els.length||!on())return null;
   o=o||{};const y=o.y===undefined?10:o.y,dur=o.duration||0.45,delay=o.delay||0,gap=o.stagger||0;
   try{
-    els.forEach(e=>{e.style.opacity='0';e.style.transform=y?'translateY('+y+'px)':'';e.style.willChange='opacity, transform'});
-    const a=M.animate(els,{opacity:[0,1],transform:[y?'translateY('+y+'px)':'none','none']},{duration:dur,ease:EASE,delay:gap?M.stagger(gap,{startDelay:delay}):delay});
+    const plain=!!o.plain;   // plain: 투명도만(transform·will-change:transform 이 있으면 안의 position:fixed 버튼이 그 요소 기준으로 그려진다)
+    els.forEach(e=>{e.style.opacity='0';e.style.transform=(y&&!plain)?'translateY('+y+'px)':'';e.style.willChange=plain?'opacity':'opacity, transform'});
+    const a=M.animate(els,plain?{opacity:[0,1]}:{opacity:[0,1],transform:[y?'translateY('+y+'px)':'none','none']},{duration:dur,ease:EASE,delay:gap?M.stagger(gap,{startDelay:delay}):delay});
     const done=()=>later(()=>clean(els));
     if(a&&a.finished&&a.finished.then)a.finished.then(done,done);else setTimeout(done,(dur+delay+gap*els.length)*1000+60);
     return a}
@@ -117,7 +118,7 @@ function highlight(els,o){
 function results(root){
   if(!on()||!root)return;
   const q=s=>root.querySelectorAll(s),one=s=>root.querySelector(s);
-  appear(one('.dash-bar'),{y:0,duration:0.3});
+  appear(one('.dash-bar'),{y:0,duration:0.3,plain:true});
   appear(one('.dash-conclusion'),{y:12,duration:0.5,delay:0.05});
   appear(q('.chg-item'),{y:8,duration:0.4,delay:0.3,stagger:0.08});
   highlight(q('.dash-conclusion .hl'),{delay:0.7});

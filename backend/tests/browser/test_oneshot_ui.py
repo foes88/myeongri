@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 import pytest
-from .conftest import assert_verdict_layout, expanded_text, show_form
+from .conftest import assert_verdict_layout, expanded_text, open_year, show_form
 
 from .conftest import BACKEND, OUT, free_port, wait_http
 
@@ -384,6 +384,7 @@ def test_user_screen_and_api_expose_no_internal_information(browser, one):
     p.click("#submitb")
     p.wait_for_selector("#verdict .dash-conclusion .concl-text", timeout=60000)
     assert_verdict_layout(p)
+    open_year(p)   # v12: 분야 탭은 연도 풀이 화면에 있다
     # 분야 탭 순서: 종합운이 먼저. 선택한 분야는 결론 → 쉬운 설명 → 현실에서 생각해 볼 점 순서
     names = p.eval_on_selector_all("#verdict .dtab .dn", "els=>els.map(e=>e.textContent)")
     assert names == ["종합운", "재물운", "직업·승진운"]

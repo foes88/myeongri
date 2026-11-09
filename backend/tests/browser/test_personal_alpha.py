@@ -5,6 +5,7 @@ import re
 
 import pytest
 
+from tests.browser.conftest import open_year
 from tests.browser.test_oneshot_ui import _login_ui, fill, one, open_page  # noqa: F401  (fixture 재사용)
 
 pytestmark = pytest.mark.browser
@@ -39,6 +40,7 @@ def test_personal_end_to_end(browser, one, size):
     # v10.1: 핵심 결론(특징·변화·관점 3칸, 근거·조건은 접힘)
     hero = p.locator("#verdict .dash-conclusion")
     assert hero.count() == 1 and hero.locator(".concl-text").inner_text().startswith(str(p.evaluate("window.MingliSel.year")))   # v11.2: 첫 화면은 그 해의 핵심 해석
+    open_year(p)   # v12: 근거 상자는 연도 풀이 화면에 있다
     p.click("#dash-evidence > summary")                                                                               # 사주 구조 요약(특징·변화·관점)은 해석의 근거 안에 있다
     pf = p.locator("#dash-evidence .ev-natal")
     assert pf.count() == 1 and "이 사주의 가장 뚜렷한 특징" in pf.inner_text() and pf.locator(".trio-item").count() == 3
