@@ -13,13 +13,17 @@ from tests.browser.test_oneshot_ui import fill, one, open_page  # noqa: F401  (f
 pytestmark = pytest.mark.browser
 
 
-def run(p, kind="year", y1="2027", doms=DOMS5):
-    """분석을 돌려 홈 화면까지 기다린다(연도 풀이로 들어가지 않는다)."""
-    fill(p)
+def run(p, kind="year", y1="2027", doms=DOMS5, date="1984-06-15", lunar=False, leap=False, gender="male"):
+    """분석을 돌려 홈 화면까지 기다린다(연도 풀이로 들어가지 않는다). doms=None 이면 모든 분야를 고른다."""
+    fill(p, date=date)
+    p.select_option("#gender", gender)
+    if lunar:
+        p.select_option("#cal", "lunar")
+        p.select_option("#leap", "true" if leap else "false")
     p.fill("#y1", y1)
     p.select_option("#pk", kind)
     for cb in p.query_selector_all("#doms input"):
-        want = cb.get_attribute("value") in doms
+        want = True if doms is None else cb.get_attribute("value") in doms
         if cb.is_checked() != want:
             cb.set_checked(want)
     p.click("#f button[type=submit]")
@@ -242,4 +246,126 @@ def test_fixed_bottom_bar_is_in_place_from_the_first_frame_while_results_animate
         return {top:r.top,vh:innerHeight,transform:cs.transform,will:cs.willChange}}""")
     assert pos["top"] > pos["vh"] * 0.5, pos                                      # 화면 아래쪽(고정 위치)
     assert pos["transform"] in ("none", "") and "transform" not in pos["will"], pos
+    ctx.close()
+
+
+# ---------------------------------------------------------------- 2단계 검토 반영(음력 나이·2049 경로·긴 신호 목록)
+AGE_CASES = [
+    # (생일, 달력, 윤달, 보는 해, 기대 문구 또는 None=나이 표시 없음) — 엔진의 한 해(양력 1~12월) 기준 만 나이
+    ("1984-06-15", False, False, "2027", "만 42~43세"),     # 생일이 해 중간
+    ("1985-01-10", False, False, "2027", "만 41~42세"),     # 1월 생일
+    ("1985-02-04", False, False, "2027", "만 41~42세"),     # 입춘 날 생일(입춘이 아니라 양력 해 기준으로 일관)
+    ("1985-01-01", False, False, "2027", "만 42세"),        # 1월 1일 생일: 한 해 내내 같은 나이
+    ("1984-12-20", True, False, "2027", None),             # 음력: 실제 양력 생일(1985-02-09)을 응답에서 얻을 수 없어 나이를 보이지 않는다
+    ("1984-10-15", True, True, "2027", None),              # 음력 윤달 입력도 마찬가지
+]
+
+
+@pytest.mark.parametrize("date,lunar,leap,year,want", AGE_CASES)
+def test_age_text_uses_the_calendar_year_and_never_guesses_for_lunar_input(browser, one, date, lunar, leap, year, want):
+    ctx, p, reqs, console = open_page(browser, one, "1440")
+    run(p, "year", year, date=date, lunar=lunar, leap=leap)
+    line = p.inner_text(".dash-ctx .ctx-line")
+    if want is None:
+        assert "만 " not in line and "세" not in line, line
+    else:
+        assert want in line and "양력 1~12월 기준" in line, line                 # 기준을 화면에 밝힌다
+    assert "1985" not in h(p) and "1984" not in h(p) and "12-20" not in h(p)    # 출생 정보는 주소에 없다
+    ctx.close()
+
+
+@pytest.mark.parametrize("date,lunar,year,want", [
+    ("1984-06-15", "solar", 1984, "출생~만 0세"),     # 출생 연도(출생 전 부분은 '출생~')
+    ("1985-12-31", "solar", 1985, "출생~만 0세"),     # 출생 연도, 연말 생일
+    ("1985-01-01", "solar", 1985, "만 0세"),          # 1월 1일 생일은 출생 전 부분이 없다
+    ("1984-06-15", "solar", 1983, ""),               # 출생 전 해는 나이를 쓰지 않는다
+    ("2030-06-15", "solar", 2027, ""),
+    ("1984-06-15", "solar", 1985, "만 0~1세"),
+    ("1984-12-20", "lunar", 1985, ""),               # 음력은 생략
+    ("1984-12-20", "lunar", 2027, ""),
+])
+def test_age_text_function_edges_including_the_birth_year(browser, one, date, lunar, year, want):
+    """출생 연도·출생 전은 서버가 첫 대운 이전 해를 분석하지 못해(백엔드 한계) 화면으로는 만들 수 없으므로 함수를 직접 점검한다."""
+    ctx, p, reqs, console = open_page(browser, one, "1440")
+    p.evaluate("([d,c])=>{document.getElementById('date').value=d;document.getElementById('cal').value=c}", [date, lunar])
+    assert p.evaluate("(y)=>window.MingliDash.ageText(y)", year) == want
+    ctx.close()
+
+
+@pytest.mark.parametrize("kind,span,start", [("r5", "2045–2049년", 2045), ("r10", "2040–2049년", 2040), ("year", "2049년", 2049)])
+def test_year_route_2049_is_analyzed_with_a_range_that_stays_in_support_and_says_so(browser, one, kind, span, start):
+    ctx, p, reqs, console = open_page(browser, one, "1440")
+    run(p, kind, "2027")
+    p.evaluate("location.hash='#/year/2049'")
+    p.wait_for_function(f"(document.getElementById('dash-span')||{{}}).textContent==={span!r}", timeout=60000)
+    assert view(p) == "year" and p.inner_text("#h-concl") == "2049년의 흐름" and p.locator("#dash").count() == 1
+    assert "오류" not in p.inner_text("#out") and "1901~2049 범위" not in p.inner_text("#out")
+    if kind == "year":
+        assert not p.is_visible(".dash-ctx .ctx-note")
+    else:
+        note = p.inner_text(".dash-ctx .ctx-note")                                # 기간을 바꾸면 화면에 알린다
+        assert "2049년을 넘지 않도록" in note and f"{start}~2049년" in note
+    ctx.close()
+
+
+def test_range_end_prev_next_and_period_switch_stay_inside_support(browser, one):
+    ctx, p, reqs, console = open_page(browser, one, "1440")
+    run(p, "r5", "2045")                                                          # 2045–2049(끝 경계)
+    open_year(p)
+    calls = []
+    p.on("request", lambda r: calls.append(r.url) if "/oneshot/analyze" in r.url else None)
+    p.click("#dash-next")                                                         # 더 갈 곳이 없으면 요청하지 않고 알린다
+    p.wait_for_timeout(400)
+    assert not calls and p.inner_text("#dash-span") == "2045–2049년" and p.locator("#dash").count() == 1
+    assert "시작이 끝" in p.inner_text("#formsum")
+    p.click("#dash-to10")                                                         # 10년으로 바꾸면 2040–2049 로 맞추고 알린다
+    p.wait_for_function("(document.getElementById('dash-span')||{}).textContent==='2040–2049년'", timeout=60000)
+    assert "2049년을 넘지 않도록" in p.inner_text(".dash-ctx .ctx-note")
+    run_prev = p.locator("#dash-prev")
+    run_prev.click()                                                              # 이전 해(2039–2048)는 범위 안
+    p.wait_for_function("(document.getElementById('dash-span')||{}).textContent==='2039–2048년'", timeout=60000)
+    ctx.close()
+
+
+def test_failed_reanalysis_keeps_the_existing_result(browser, one):
+    ctx, p, reqs, console = open_page(browser, one, "1440")
+    run(p, "year", "2027")
+    open_year(p)
+    before = p.inner_text("#h-concl")
+    p.route("**/api/v1/oneshot/analyze", lambda route: route.fulfill(status=500, content_type="application/json", body=json.dumps({"detail": "서버 오류"})))
+    p.click("#dash-next")
+    p.wait_for_function("document.getElementById('busy') && /기존 결과는 그대로/.test(document.getElementById('busy').textContent)", timeout=30000)
+    assert p.locator("#dash").count() == 1 and p.inner_text("#h-concl") == before   # 오류 화면으로 바뀌지 않는다
+    assert p.is_visible("#dash .dash-conclusion") and p.is_visible("#dash-prev")
+    ctx.close()
+
+
+HOME_INPUTS = [
+    # (생일, 음력, 기간, 성별, 설명) — 합성 명식 37개에서 신호(좋은 흐름/조심할 점) 개수가 극단인 것을 골랐다(2027년·전체 분야 기준)
+    ("1984-12-20", True, "r5", "male", "검토에서 재현한 음력 입력(좋은 흐름이 길게)"),
+    ("1984-12-20", True, "r10", "male", "같은 입력 10년 범위"),
+    ("1968-04-02", False, "r5", "male", "좋은 흐름 4개 + 조심 1개(최대)"),
+    ("2002-01-19", False, "r5", "female", "좋은 흐름 3개 + 조심 2개(조심할 점 최대)"),
+    ("1972-08-02", False, "r5", "male", "신호 없음(변화 없음)"),
+    ("1967-02-14", False, "r5", "female", "조심할 점만"),
+    ("1968-10-04", False, "r10", "male", "조심할 점만·근거 부족"),
+    ("1992-09-12", False, "year", "male", "단일 연도"),
+]
+
+
+@pytest.mark.parametrize("date,lunar,kind,gender,why", HOME_INPUTS)
+def test_home_primary_action_is_above_the_fixed_bar_for_long_and_short_signal_lists(browser, one, date, lunar, kind, gender, why):
+    ctx, p, reqs, console = open_page(browser, one, "360")
+    run(p, kind, "2027", doms=None, date=date, lunar=lunar, gender=gender)                      # 모든 분야 → 신호가 가장 길게 나오는 조건
+    assert view(p) == "home"
+    r = p.evaluate("""()=>{const b=document.querySelector('#dash-open-year').getBoundingClientRect(),t=document.querySelector('.concl-text').getBoundingClientRect(),
+        bar=document.querySelector('#dash-prev').getBoundingClientRect(),s=document.querySelector('.hero-signals');
+        return {btnBottom:b.bottom,btnTop:b.top,textBottom:t.bottom,barTop:bar.top,sigs:s&&!s.hidden?s.querySelectorAll('dd').length:0,sigTop:s&&!s.hidden?s.getBoundingClientRect().top:null,w:document.documentElement.scrollWidth<=document.documentElement.clientWidth}}""")
+    assert r["w"]
+    assert r["textBottom"] <= r["btnTop"] and r["btnBottom"] <= r["barTop"], r  # 핵심 문장 → 주행동이 고정 바에 가리지 않고 보인다
+    if r["sigTop"] is not None:
+        assert r["btnBottom"] <= r["sigTop"], r                                  # 주행동이 신호 목록보다 앞(길어도 밀리지 않는다)
+    p.click("#dash-open-year")
+    p.wait_for_function("document.getElementById('dash').dataset.view==='year'")
+    assert p.is_visible("#dash .hero-signals") or p.locator("#dash .hero-signals").count() == 1   # 연도 풀이에도 같은 신호가 있다(잘라내지 않는다)
     ctx.close()

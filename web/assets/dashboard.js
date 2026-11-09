@@ -19,10 +19,11 @@ const VIEWS=['home','year','basis'];
 function parseHash(){const m=/^#\/(home|year|basis)(?:\/(\d{4}))?(?:\/([a-z_]+))?$/.exec(location.hash||'');if(!m)return null;const y=m[2]?+m[2]:null;return {view:m[1],year:y&&y>=1901&&y<=2049?y:null,domain:m[3]||null}}
 const hashOf=(view,year,domain)=>'#/'+view+(year?'/'+year:'')+(view==='year'&&domain&&domain!=='overall'?'/'+domain:'');
 const thisYear=()=>new Date().getFullYear();
-function birthDate(){const el=document.getElementById('date');const m=el&&/^(\d{4})-(\d\d)-(\d\d)$/.exec(el.value||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+/* 입력한 양력 생일로만 나이를 계산한다. 음력 입력은 실제 양력 생일을 응답에서 얻을 수 없어 나이를 표시하지 않는다(잘못된 나이를 보이지 않는다) */
+function birthDate(){const cal=document.getElementById('cal');if(cal&&cal.value==='lunar')return null;const el=document.getElementById('date');const m=el&&/^(\d{4})-(\d\d)-(\d\d)$/.exec(el.value||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
 function ageAt(b,d){let a=d.getFullYear()-b.getFullYear();const m=d.getMonth()-b.getMonth();if(m<0||(m===0&&d.getDate()<b.getDate()))a--;return a}
-/* 그 해(입춘~다음 입춘)의 만 나이. 생일 전이면 출생 전 구간이 있을 수 있어 '출생~'으로 적는다. 생년월일이 없으면 표시하지 않는다 */
-function ageText(y){const b=birthDate();if(!b||y===null||y===undefined)return '';const a=ageAt(b,new Date(y,1,4)),c=ageAt(b,new Date(y+1,1,3));if(c<0)return '';if(a<0)return '출생~만 '+c+'세';return a===c?'만 '+a+'세':'만 '+a+'~'+c+'세'}
+/* 엔진의 한 해는 양력 1월 1일~12월 31일(입춘 앞뒤로 구간만 나눈다)이므로 같은 기준(양력 1~12월)의 만 나이를 적는다. 출생 전 부분은 '출생~' */
+function ageText(y){const b=birthDate();if(!b||y===null||y===undefined)return '';const a=ageAt(b,new Date(y,0,1)),c=ageAt(b,new Date(y,11,31));if(c<0)return '';if(a<0)return '출생~만 '+c+'세';return a===c?'만 '+a+'세':'만 '+a+'~'+c+'세'}
 
 /* ---------- ViewModel ---------- */
 function buildVM(a){
@@ -73,21 +74,21 @@ function controlBar(vm){
 function viewNav(){
   const n=E('nav',null,'dash-views');A(n,{'aria-label':'결과 화면'});
   [['home','홈'],['year','연도 풀이'],['basis','내 사주·근거']].forEach(([v,t])=>{const a=E('a',t);a.dataset.view=v;a.href='#/'+v;n.append(a)});return n}
-function ctxBar(){const c=E('div',null,'dash-ctx');c.append(E('p',null,'ctx-line'),E('div',null,'ctx-banner'));return c}
-function homeActions(vm){
-  const d=E('div',null,'dash-home-actions');
-  const row=E('div',null,'btns');
+function ctxBar(){const c=E('div',null,'dash-ctx');c.append(E('p',null,'ctx-line'),E('div',null,'ctx-banner'),E('p',null,'ctx-note'));return c}
+function homeButtons(vm){
+  const row=E('div',null,'dash-home-actions');   // 홈의 주행동: 머리 문장 바로 아래(신호 목록이 길어도 첫 화면 안)
   const open=E('a','이 해 자세히 읽기','dbtn');open.id='dash-open-year';open.href='#/year';row.append(open);
   if(vm.years.length>1){const o=E('button','다른 해 살펴보기','dbtn alt');o.type='button';o.id='dash-other-years';o.onclick=()=>{const t=document.querySelector('.dash-flow .tl-node[aria-pressed="true"]')||document.querySelector('.dash-flow .tl-node');if(t){t.scrollIntoView({block:'center'});t.focus({preventScroll:true})}};row.append(o)}
-  d.append(row);
-  const links=E('div',null,'dash-links');
-  const b=E('a',null,'dlink');b.id='dash-open-basis';b.href='#/basis';b.append(E('span','내 사주 요약과 해석의 근거·한계'),E('span','›','chev'));A(b.lastChild,{'aria-hidden':'true'});links.append(b);d.append(links);return d}
+  return row}
+function homeLinks(){
+  const links=E('div',null,'dash-links dash-home-links');
+  const b=E('a',null,'dlink');b.id='dash-open-basis';b.href='#/basis';b.append(E('span','내 사주 요약과 해석의 근거·한계'),E('span','›','chev'));A(b.lastChild,{'aria-hidden':'true'});links.append(b);return links}
 
 /* ---------- B 핵심 결론 ---------- */
 function hero(vm){
   const s=E('section',null,'dash-conclusion');s.setAttribute('aria-labelledby','h-concl');
   const k=E('div',null,'hero-head');const h=E('h2','');h.id='h-concl';k.append(h,E('span','','hero-tone'));s.append(k);
-  s.append(E('p','','concl-text'),E('p','','hero-sub'),E('dl',null,'hero-signals'));
+  s.append(E('p','','concl-text'),E('p','','hero-sub'),homeButtons(vm),E('dl',null,'hero-signals'));
   const act=E('div',null,'hero-actions');
   const ask=E('button','궁금한 점 물어보기','hero-ask');ask.type='button';ask.onclick=()=>{const q=document.getElementById('q2');if(!q)return;const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;q.scrollIntoView({block:'center',behavior:red?'auto':'smooth'});q.focus({preventScroll:true})};
   act.append(ask);
@@ -389,7 +390,7 @@ function fillDomain(vm,S,root){
 /* ---------- 조립 ---------- */
 function build(a){
   const K=window.MingliKeep;window.MingliKeep=null;
-  const vm=buildVM(a),S=makeState(vm,K),root=E('div',null,'dash');root.id='dash';MS.open=!!(K&&K.monthOpen);MS.year=null;MS.idx=0;MS.pending=null;MS.keepMonth=(K&&K.month)||null;
+  const note=window.MingliNote||'';window.MingliNote=null;const vm=buildVM(a),S=makeState(vm,K),root=E('div',null,'dash');root.id='dash';MS.open=!!(K&&K.monthOpen);MS.year=null;MS.idx=0;MS.pending=null;MS.keepMonth=(K&&K.month)||null;
   let started=false,prevYear=null,prevDomain=null;
   function sel(p){
     const prevView=S.view,pyear=S.year;
@@ -419,10 +420,11 @@ function build(a){
     const at=ageText(y),ln=root.querySelector('.ctx-line');ln.textContent='';
     if(S.view==='year'||S.view==='basis'){const a1=E('a','홈');a1.href=hashOf('home',y);ln.append(a1,document.createTextNode(' › '+(S.view==='basis'?'내 사주·근거':(y!==null&&y!==undefined?y+'년':'타고난 사주'))))}
     else ln.append(E('b',y!==null&&y!==undefined?'선택한 해 · '+y+'년':'선택한 사주'));
-    if(at&&S.view!=='basis')ln.append(document.createTextNode(' · '+at));
+    if(at&&S.view!=='basis')ln.append(document.createTextNode(' · '+at+'(양력 1~12월 기준)'));
     const bn=root.querySelector('.ctx-banner');bn.textContent='';bn.hidden=!(y!==null&&y!==undefined&&y!==ty&&ty>=1901&&ty<=2049&&S.view!=='basis');
     if(!bn.hidden){const a2=E('a','올해('+ty+'년)로 돌아가기');a2.href=hashOf(S.view==='home'?'home':'year',ty);bn.append(E('span','지금('+ty+'년)이 아닌 해를 보고 있습니다. '),a2)}
     const td=root.querySelector('#dash-today');if(td){const inR=ty>=1901&&ty<=2049;td.hidden=!inR;const same=y===ty;td.disabled=same;td.textContent=same?'올해':'올해로';if(same)td.setAttribute('aria-current','true');else td.removeAttribute('aria-current');td.onclick=()=>goTo({view:S.view==='basis'?'year':S.view,year:ty,domain:null})}
+    const nt=root.querySelector('.ctx-note');nt.textContent=note;nt.hidden=!note;   // 분석 기간을 조정했으면 알린다
     const ev=root.querySelector('#dash-evidence');if(ev&&S.view==='basis')ev.open=true;
     if(!o.fromRoute){const h=hashOf(S.view,y,S.domain);if(location.hash!==h){try{(o.push?history.pushState:history.replaceState).call(history,null,'',h)}catch(e){}}}
     if(o.focus){const t=S.view==='basis'?root.querySelector('#dash-evidence>summary'):root.querySelector('.concl-text');if(t){if(t.tabIndex<0)t.tabIndex=-1;t.focus({preventScroll:false})}}
@@ -432,8 +434,13 @@ function build(a){
     if(r.year!==null&&r.year!==undefined&&vm.years.indexOf(r.year)<0){reanalyze(r);return}
     location.hash=hashOf(r.view,r.year,r.domain)}
   function reanalyze(r){
-    const y1=document.getElementById('y1'),f=document.getElementById('f');if(!y1||!f)return;
-    window.MingliKeep={view:r.view,year:r.year,domain:r.domain,monthOpen:false};y1.value=r.year;if(f.requestSubmit)f.requestSubmit()}
+    const y1=document.getElementById('y1'),f=document.getElementById('f'),pk=document.getElementById('pk');if(!y1||!f)return;
+    let k=pk?pk.value:'year';const note=[];
+    if(k==='cmp'&&pk){pk.value='year';k='year';note.push('두 연도 비교를 선택한 해 하나의 분석으로 바꿨습니다.')}
+    const len=k==='r5'?5:k==='r10'?10:1;let start=r.year;
+    if(start+len-1>2049){start=2049-len+1;note.push(len+'년 범위가 2049년을 넘지 않도록 '+start+'~2049년으로 맞췄습니다.')}   // 선택한 해를 포함하면서 지원 범위 안에 있는 기간
+    window.MingliKeep={view:r.view,year:r.year,domain:r.domain,monthOpen:false};window.MingliNote=note.length?note.join(' '):null;
+    y1.value=String(start);if(typeof pdesc==='function')pdesc();if(f.requestSubmit)f.requestSubmit()}
   function applyRoute(){
     const r=parseHash();if(!r)return;
     if(r.year!==null&&vm.years.indexOf(r.year)<0){reanalyze(r);return}
@@ -448,11 +455,11 @@ function build(a){
     const cx=document.getElementById('ctxline');if(cx)cx.textContent='지금 보고 있는 것: '+(S.year?S.year+'년 · ':'')+(it?it.span+' ('+it.term+' 구간) · ':'')+nm;
     if(typeof window.MingliChips==='function')window.MingliChips(a,window.MingliSel);
   }
-  root.append(controlBar(vm),viewNav(),ctxBar(),hero(vm),homeActions(vm),changes(vm),domains(vm,S,sel),flow(vm,S,sel),evidence(vm));
+  root.append(controlBar(vm),viewNav(),ctxBar(),hero(vm),homeLinks(),changes(vm),domains(vm,S,sel),flow(vm,S,sel),evidence(vm));
   sel({});
   return root}
 
-window.MingliDash={build,buildVM,tv:tv};
+window.MingliDash={build,buildVM,tv:tv,ageText};   // ageText: 점검용
 /* 뒤로 가기·앞으로 가기·주소 직접 변경: 현재 결과 화면이 경로를 적용한다(범위 밖 연도는 다시 분석) */
 window.addEventListener('hashchange',()=>{if(window.MingliRoute&&document.getElementById('dash'))window.MingliRoute.apply()});
 /* 새로고침 뒤: 결과는 저장하지 않으므로 입력 화면이 나온다. 주소의 연도를 입력란에 미리 채워, 다시 분석하면 같은 해로 돌아오게 한다(출생 정보는 주소에 없다) */

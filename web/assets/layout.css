@@ -114,8 +114,9 @@ details.v12-why[open]>summary::before{content:"▾"}
 .dash-ctx .ctx-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--v12-now-soft);border:1px solid var(--v12-cau-line);border-radius:var(--v12-radius-s);padding:4px 14px;font-size:.9375rem;margin:4px 0 0}
 .dash-ctx .ctx-banner[hidden]{display:none}
 .dash-ctx .ctx-banner a{color:var(--v12-now);font-weight:700;display:inline-flex;align-items:center;min-height:var(--v12-touch)}
-.dash-home-actions{margin:.2rem 0 1.4rem}
-.dash-home-actions .btns{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 .6rem}
+.dash-home-actions{display:flex;gap:10px;flex-wrap:wrap;margin:.2rem 0 1rem}
+.dash-home-links{margin:0 0 1.4rem}
+.dash-ctx .ctx-note{margin:6px 0 0;font-size:.9375rem;color:var(--v12-mix)}.dash-ctx .ctx-note[hidden]{display:none}
 .dbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:var(--v12-radius-s);background:var(--v12-accent);color:#fff;border:2px solid var(--v12-accent);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .dbtn:hover{background:var(--v12-accent-hover);border-color:var(--v12-accent-hover);color:#fff}
 .dbtn.alt{background:transparent;color:var(--v12-accent)}
@@ -123,10 +124,12 @@ details.v12-why[open]>summary::before{content:"▾"}
 .dash-links .dlink{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 4px;border-top:1px solid var(--v12-line);border-bottom:1px solid var(--v12-line);text-decoration:none;color:var(--v12-accent);font-weight:500}
 /* 홈: 핵심 문장 + 힘/점검 + 행동 + 시기별 흐름만. 자세한 해석·변화·분야·월별·근거는 연도 풀이로 */
 .dash[data-view="home"] .dash-changes,.dash[data-view="home"] .dash-domains,.dash[data-view="home"] .dash-months,.dash[data-view="home"] #dash-evidence,.dash[data-view="home"] .hero-row,.dash[data-view="home"] .hero-sub{display:none}
-.dash[data-view="year"] .dash-home-actions{display:none}
+.dash[data-view="year"] .dash-home-actions,.dash[data-view="year"] .dash-home-links{display:none}
 /* 내 사주·근거: 근거 상자만 */
 .dash[data-view="basis"]>:not(.dash-bar):not(.dash-views):not(.dash-ctx):not(#dash-evidence){display:none}
 
 .dash-ctx .ctx-line a{justify-content:center}
 /* 모바일: 하단 이동 바에 '올해로' 버튼이 있으므로 띠의 링크는 숨기고 한두 줄로 줄인다(홈의 주요 버튼이 고정 바에 가리지 않게) */
 @media (max-width:999px){.dash-ctx .ctx-banner{padding:2px 10px;font-size:.875rem;line-height:1.5}.dash-ctx .ctx-banner a{display:none}}
+
+.dash[data-view="basis"] .dash-ctx .ctx-note{display:none}

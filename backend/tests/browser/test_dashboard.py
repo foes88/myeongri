@@ -98,6 +98,7 @@ def test_domain_tabs_follow_arrow_keys_and_roles(browser, one):
 def test_ten_year_timeline_fits_one_row_on_desktop_and_numbers_never_break(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p, kind="r10")
+    p.wait_for_function("document.getAnimations().filter(a=>a.playState==='running' && a.effect && a.effect.getTiming().iterations!==Infinity).length===0", timeout=6000)   # 등장 애니메이션이 끝난 뒤 위치를 잰다(진행 중에는 노드마다 몇 px 다르다)
     tops = p.evaluate("[...document.querySelectorAll('#verdict .tl-node')].map(e=>Math.round(e.getBoundingClientRect().top))")
     assert len(tops) == 10 and len(set(tops)) == 1                                                                   # 한 줄
     heights = p.evaluate("[...document.querySelectorAll('#verdict .tl-year')].map(e=>e.getBoundingClientRect().height)")

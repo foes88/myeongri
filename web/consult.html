@@ -436,7 +436,7 @@ function begin(j){thread=ONESHOT?'oneshot':j.thread_id;token=ONESHOT?'':j.access
   $('evy').value=(j.precommit.years||[2030])[0];$('report').scrollIntoView({behavior:'auto',block:'start'});
   document.querySelector('.steps li:nth-child(1)').removeAttribute('aria-current');document.querySelector('.steps li:nth-child(2)').setAttribute('aria-current','step')}
 
-$('f').addEventListener('submit',async e=>{e.preventDefault();$('out').textContent='';$('variants').hidden=true;
+$('f').addEventListener('submit',async e=>{e.preventDefault();const keepOut=$('dash')?[...$('out').childNodes]:null;$('out').textContent='';$('variants').hidden=true;   // 결과 화면에서 다시 분석하다 실패하면 기존 결과를 되돌려 놓는다
   if(!$('date').value){$('f').hidden=false;busy(true,'생년월일을 입력해 주세요.',true);$('date').focus();return}
   const yy=parseInt($('y1').value,10);if(!(yy>=1901&&yy<=2049)){$('f').hidden=false;busy(true,'분석 연도는 1901~2049년 사이로 입력해 주세요.',true);$('y1').focus();return}
   if($('place').value==='__custom__'&&!(parseFloat($('lon').value)>=124&&parseFloat($('lon').value)<=132)){busy(true,'경도는 124~132 사이로 입력해 주세요.',true);$('lon').focus();return}
@@ -450,10 +450,17 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();$('out').textConte
     v.append(el('p','명식 선택','kicker'),el('h2','명식이 여러 개로 갈립니다'));
     v.append(el('p','시간 보정·23시 규칙에 따라 명식이 여러 개로 갈립니다. 하나를 직접 선택해야 합니다(자동 선택하지 않음).'));
     r.j.detail.variants.forEach(x=>{const b=el('button',x.variant_id+': '+Object.values(x.pillars).join(' ')+(x.is_primary?' (입력한 기준)':''));b.type='button';b.className='sec';b.style.margin='.2rem .4rem .2rem 0';b.onclick=async()=>{const r2=await send(Object.assign({},body,{variant_id:x.variant_id}));v.hidden=true;if(r2.ok)begin(r2.j);else $('out').append(el('p',errText(r2),'bad'))};v.append(b)});return}
+  if(!r.ok&&keepOut){$('out').replaceChildren(...keepOut);$('f').hidden=true;$('formbar').hidden=false;busy(true,errText(r)+' 기존 결과는 그대로 두었습니다.',true);return}
   if(!r.ok){$('f').hidden=false;$('formbar').hidden=true;busy(true,errText(r),true);$('report').hidden=false;$('cover').textContent='';$('status').hidden=true;$('out').append(el('p',errText(r),'bad'));return}
   begin(r.j)});
 /* 결과 화면에서 연도·기간을 바로 바꿔 다시 분석 */
-function reAnalyze(kind,delta){const y=parseInt($('y1').value,10)||2030;const ny=y+delta;if(ny<1901||ny>2049){formsum_msg('분석 연도는 1901~2049년 사이입니다.');return}
+function spanLen(k){return k==='r5'?5:k==='r10'?10:1}
+/* 연도 이동·기간 바꾸기: 요청 범위 전체가 1901~2049 안에 있게 한다. 이동이 불가능하면 요청하지 않고 알리며, 기간을 바꾸면 화면에 알린다 */
+function reAnalyze(kind,delta){const k=kind||$('pk').value,len=spanLen(k),maxStart=2049-len+1;
+  const y=parseInt($('y1').value,10)||2030;let ny=y+delta,note='';
+  if(!kind&&(ny<1901||ny>maxStart)){formsum_msg(len>1?'분석 범위는 1901~2049년입니다. 지금 '+len+'년 범위는 '+(ny<1901?1901:maxStart)+'년 시작이 끝입니다.':'분석 연도는 1901~2049년 사이입니다.');return}
+  if(kind){const c=Math.min(Math.max(ny,1901),maxStart);if(c!==ny){note=len+'년 범위가 2049년을 넘지 않도록 시작 연도를 '+c+'년으로 맞췄습니다.';ny=c}}
+  window.MingliNote=note||null;
   $('y1').value=ny;if(kind)$('pk').value=kind;pdesc();$('f').requestSubmit()}
 function formsum_msg(t){$('formsum').textContent=t}
 $('yprev').onclick=()=>reAnalyze(null,-1);$('ynext').onclick=()=>reAnalyze(null,1);$('to1').onclick=()=>reAnalyze('year',0);$('to5').onclick=()=>reAnalyze('r5',0);$('to10').onclick=()=>reAnalyze('r10',0);
