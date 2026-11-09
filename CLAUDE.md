@@ -18,7 +18,7 @@
 
 ## 현재 상태
 - v11.4 Modern Myeongri(옥색 디자인·종합운 A/B/C·구간별 기간 설명·월별 입춘 안내)까지 main 병합(PR #1). 인수인계는 `docs/43_V114_HANDOFF.md`. 사람 평가 0건 → 상담 품질·10초 이해도는 "미평가". 관상 연구는 `research/physiognomy-phase0` 에서 별도(명리 브랜치와 섞지 않음).
-- v12 재설계(브랜치 `feature/v12-experience-redesign`, 로컬 전용): D안(지금에서 펼치는 인생) 승인, 본 개발 1단계(디자인 토큰·공통 레이아웃) 구현. 기준 문서 `docs/44_V12_REDESIGN_PROPOSAL.md`. 2단계(홈·연도 풀이 + URL 경로) 로컬 구현, 3단계(시기·대운) 미착수, 사용성 검증·배포 미승인.
+- v12 재설계(브랜치 `feature/v12-experience-redesign`, 로컬 전용): D안(지금에서 펼치는 인생) 승인, 본 개발 1단계(디자인 토큰·공통 레이아웃) 구현. 기준 문서 `docs/44_V12_REDESIGN_PROPOSAL.md`. 2·3단계(홈·연도 풀이·URL 경로, 인생 전체 시기·대운 상세) 로컬 구현, 사용성 검증·배포 미승인.
 - (이전) v11.0 Personal Release Candidate: 연도 심화 풀이·월별 흐름(절기 12구간, 월별 방향 판정 없음)·월 후속 질문까지 로컬 구현. 기준 안내서는 `docs/35_V110_PERSONAL_RELEASE.md`(A 기능 구현·B 개인용 사용 가능, C 상담 품질은 미검증).
 - (이전) v10.0 개인용 통합까지 로컬 구현(판정 기준 judge-2.0.0, 종합 통변 profile-1.0.0, 사례 검증·사람 평가 도구). 실제 사례 0건·사람 평가 0건 → 해석 품질은 "미검증/미평가".
 - 개인용 실행: `scripts\create-owner.bat`(최초 1회), `scripts\run-local.bat`. 자세한 내용은 `docs/23_PERSONAL_ALPHA.md`, `docs/30_V10_PERSONAL.md`.

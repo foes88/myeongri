@@ -154,6 +154,7 @@ const MODE=(document.querySelector('meta[name="mingli-mode"]')||{}).content;
 const STATIC=MODE==='static-preview';
 const ONESHOT=MODE==='oneshot';
 let lastBody=null;const localRecords=[];
+window.MingliCall=(path,opt)=>call(path,opt);window.MingliLastBody=()=>lastBody;   // 시기(대운) 화면이 같은 출처의 공개 API 를 부른다(저장·외부 전송 없음)
 let thread=null,token=null,recordNo=0;
 if(ONESHOT){const sl=$('store').closest('label');if(sl)sl.hidden=true}
 if(!STATIC&&!ONESHOT){try{$('api').value=localStorage.getItem('api')||'http://127.0.0.1:8000'}catch(e){$('api').value='http://127.0.0.1:8000'}}
@@ -524,6 +525,7 @@ if(ONESHOT){
   all.addEventListener('change',()=>{items().forEach(i=>{i.checked=all.checked});all.indeterminate=false});
   box.addEventListener('change',sync);sync()})();
 </script>
+<script src="assets/life.js"></script>
 <script src="assets/dashboard.js"></script>
 <script src="assets/verdict_ui.js"></script>
 <script src="assets/member.js"></script>

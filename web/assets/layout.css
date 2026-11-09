@@ -133,3 +133,24 @@ details.v12-why[open]>summary::before{content:"▾"}
 @media (max-width:999px){.dash-ctx .ctx-banner{padding:2px 10px;font-size:.875rem;line-height:1.5}.dash-ctx .ctx-banner a{display:none}}
 
 .dash[data-view="basis"] .dash-ctx .ctx-note{display:none}
+
+/* ---- v12 3단계: 시기(대운) 화면. #/life = 연표 + 선택 시기, #/daeun/N = 대운 상세 ---- */
+.dash-life{display:none}
+.dash[data-view="life"] .dash-life,.dash[data-view="daeun"] .dash-life{display:block}
+.dash[data-view="life"]>:not(.dash-bar):not(.dash-views):not(.dash-ctx):not(.dash-life),.dash[data-view="daeun"]>:not(.dash-bar):not(.dash-views):not(.dash-ctx):not(.dash-life){display:none}
+.dash[data-view="life"] .dash-ctx .ctx-banner,.dash[data-view="daeun"] .dash-ctx .ctx-banner,.dash[data-view="life"] .dash-ctx .ctx-note,.dash[data-view="daeun"] .dash-ctx .ctx-note{display:none}
+.life-h1{font-family:var(--v12-font-title);font-size:var(--v12-fs-h1);line-height:var(--v12-lh-title);margin:.2rem 0 .6rem}
+.life-aside-h{font:500 .9rem var(--v12-font-body);color:var(--v12-mute);margin:0 0 .5rem}
+.life-facts{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;margin:12px 0}.life-facts dt{color:var(--v12-mute)}.life-facts dd{margin:0}
+.life-detail h2{font-size:1.2rem;margin:1.6rem 0 .5rem}
+.life-pn{margin:1rem 0 0}
+.dash-life .v12-row{grid-template-columns:78px minmax(0,1fr) auto}
+.dash-life .v12-row .a{white-space:pre-line}
+.dash-life .v12-row .t small{display:block}
+div.v12-row{cursor:default}
+@media (max-width:999px){
+  .dash[data-view="life"] .life-detail{display:none}
+  .dash[data-view="daeun"] .life-aside{display:none}
+  .dash[data-view="life"] #dash-life-open{display:none}
+}
+@media (min-width:1000px){.life-two{align-items:start}}

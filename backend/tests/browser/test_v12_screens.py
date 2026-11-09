@@ -369,3 +369,43 @@ def test_home_primary_action_is_above_the_fixed_bar_for_long_and_short_signal_li
     p.wait_for_function("document.getElementById('dash').dataset.view==='year'")
     assert p.is_visible("#dash .hero-signals") or p.locator("#dash .hero-signals").count() == 1   # 연도 풀이에도 같은 신호가 있다(잘라내지 않는다)
     ctx.close()
+
+
+# ---------------------------------------------------------------- 내용 보존 검사 확대(모든 분야 × 범위의 모든 연도)
+def _blocks_of(v, year):
+    return v["blocks"] if v["mode"] == "single" else v["detail"][str(year)]["blocks"]
+
+
+def _wants(b):
+    return [b["headline"]] + list(b.get("story") or []) + list(b.get("think") or []) + [re.sub(r"^다만\s*", "", c) for c in (b.get("counter") or [])]
+
+
+@pytest.mark.parametrize("kind", ["year", "r5", "r10"])
+def test_every_domain_and_every_year_of_the_range_keeps_the_engine_text(browser, one, kind):
+    """선택 가능한 모든 분야(건강·사업·문서·부동산 등 포함) × 분석 범위의 모든 연도에서, 엔진이 준 머리 문장·본문·생각해 볼 점·반대 근거가
+    연도 풀이 화면(접힘 포함)에 빠짐없이 있다. 한 번에 한 해·한 분야를 보이므로 해마다 분야 탭을 돌며 대조한다."""
+    ctx, p, reqs, console = open_page(browser, one, "1440")
+    box = {}
+    p.on("response", lambda r: box.setdefault("j", r.json()) if "/oneshot/analyze" in r.url and r.request.method == "POST" else None)
+    run(p, kind, "2027", doms=None)
+    open_year(p)
+    v = box["j"]["answer"]["verdict"]
+    years = v["years"]
+    n = {"year": 1, "r5": 5, "r10": 10}[kind]
+    assert len(years) == n
+    checked = 0
+    domains_seen = set()
+    for y in years:
+        if kind != "year":
+            p.locator(f"#verdict .tl-node[data-year='{y}']").click()
+            p.wait_for_function(f"document.getElementById('h-concl').textContent==='{y}년의 흐름'")
+        for b in _blocks_of(v, y):
+            p.locator(f"#verdict .dtab[data-domain={b['domain']}]").click()
+            page_text = nz(p.evaluate("document.getElementById('dash').textContent"))
+            missing = [t for t in _wants(b) if t and nz(t) not in page_text]
+            assert missing == [], (y, b["domain"], missing[:2])
+            domains_seen.add(b["domain"])
+            checked += 1
+    assert len(domains_seen) >= 9 and "health_traditional" in domains_seen and "business" in domains_seen   # 건강·사업 등 나머지 분야가 실제로 포함됐다
+    assert checked == n * len(domains_seen)
+    ctx.close()
