@@ -93,6 +93,7 @@ def test_reduced_motion_preference_disables_every_animation(browser, one):
     assert p.evaluate("document.getAnimations().filter(a=>a.effect && a.effect.getTiming().iterations!==Infinity).length") == 0
     assert p.evaluate(LEFTOVER) == 0
     assert p.evaluate("[...document.querySelectorAll('.me-elements .efill')].some(e=>e.style.height==='100%')")
+    p.evaluate("document.querySelector('.dash-flowfold').open=true")   # v12: 홈에서는 다른 해 탐색이 접혀 있어 먼저 펼친다(동작 확인 대상은 그대로)
     p.locator("#verdict .tl-node").nth(2).click()
     assert p.evaluate("document.getAnimations().filter(a=>a.effect && a.effect.getTiming().iterations!==Infinity).length") == 0
     assert p.inner_text("#h-concl") == "2029년의 흐름"

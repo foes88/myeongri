@@ -351,3 +351,31 @@ def test_consult_form_is_hidden_on_period_screens_and_asks_use_the_visible_year(
     p.wait_for_function("document.querySelectorAll('#out .record').length>=1", timeout=60000)
     assert asks and asks[-1].get("focus_year") == year, asks                                      # 요청의 기준 연도 = 화면의 연도
     ctx.close()
+
+
+# ------------------------------------------------------------------ 서재(랜딩·예시 리포트) 측정
+@pytest.mark.parametrize("w,hh", [(1440, 900), (768, 1024), (360, 800), (320, 700)])
+def test_library_page_meets_the_measured_rules_and_links_do_not_overlap(browser, one, w, hh):
+    ctx = browser.new_context(viewport={"width": w, "height": hh})
+    p = ctx.new_page()
+    p.goto(one["base"] + "/index.html")
+    p.wait_for_selector("#toc a")
+    settle(p)
+    problems = []
+    for opened in (False, True):
+        p.evaluate(f"document.querySelectorAll('details').forEach(d=>d.open={str(opened).lower()})")
+        p.wait_for_timeout(300)
+        r = probe(p)
+        for k in ("touch", "covered", "label", "small", "contrast"):
+            problems += [(k, opened, it) for it in r[k]]
+        problems += [("headings", opened, x) for x in heading_problems(r["headings"])]
+        assert not r["overflow"], (w, "가로 넘침")
+    assert problems == [], problems[:8]
+    # 출처 링크가 숨겨지지 않았다: 예시 리포트의 고전 출처가 모두 링크로 남아 있다
+    assert p.locator("#app ul.plain li a[href^='http']").count() >= 7
+    # 목차 링크끼리 겹치지 않는다(줄바꿈된 인접 링크의 사각형이 겹치지 않음)
+    rects = p.evaluate("[...document.querySelectorAll('#toc a')].map(a=>{const r=a.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})")
+    for i, a in enumerate(rects):
+        for b in rects[i + 1:]:
+            assert a[2] <= b[0] + 0.5 or b[2] <= a[0] + 0.5 or a[3] <= b[1] + 0.5 or b[3] <= a[1] + 0.5, (a, b)
+    ctx.close()

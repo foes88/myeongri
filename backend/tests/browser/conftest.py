@@ -202,7 +202,8 @@ def assert_verdict_layout(page):
     assert page.locator("#more").count() == 0 and page.locator("#keypoints").count() == 0
     assert page.locator("#status details").count() == 1 and page.evaluate("document.querySelector('#status details').open") is False
     assert page.locator("#verdict .dash-conclusion details[open]").count() == 0
-    txt = page.evaluate("document.getElementById('verdict').textContent + document.getElementById('cover').textContent")
+    # v12: '내 사주(네 기둥)' 표와 글자 풀이(.basis-saju)는 한자를 보이는 구역이다(기존 '계산 상태' 표 예외와 같은 원칙). 그 밖의 문장에는 한자·전문 용어가 없어야 한다
+    txt = page.evaluate("(()=>{const v=document.getElementById('verdict').cloneNode(true);v.querySelectorAll('.basis-saju').forEach(e=>e.remove());return v.textContent+document.getElementById('cover').textContent})()")
     bad = JARGON_RE.findall(txt)
     assert not bad, bad[:5]
     first_h = page.evaluate("document.querySelector('#verdict h2').textContent")

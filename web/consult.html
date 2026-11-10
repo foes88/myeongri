@@ -154,7 +154,8 @@ const MODE=(document.querySelector('meta[name="mingli-mode"]')||{}).content;
 const STATIC=MODE==='static-preview';
 const ONESHOT=MODE==='oneshot';
 let lastBody=null;const localRecords=[];
-window.MingliCall=(path,opt)=>call(path,opt);window.MingliLastBody=()=>lastBody;   // 시기(대운) 화면이 같은 출처의 공개 API 를 부른다(저장·외부 전송 없음)
+window.MingliCall=(path,opt)=>call(path,opt);window.MingliPillarTable=pillarTable;   // 내 사주·근거 화면이 기존 원국 표를 그대로 쓴다
+window.MingliLastBody=()=>lastBody;   // 시기(대운) 화면이 같은 출처의 공개 API 를 부른다(저장·외부 전송 없음)
 let thread=null,token=null,recordNo=0;
 if(ONESHOT){const sl=$('store').closest('label');if(sl)sl.hidden=true}
 if(!STATIC&&!ONESHOT){try{$('api').value=localStorage.getItem('api')||'http://127.0.0.1:8000'}catch(e){$('api').value='http://127.0.0.1:8000'}}
@@ -434,7 +435,7 @@ function begin(j){thread=ONESHOT?'oneshot':j.thread_id;token=ONESHOT?'':j.access
   const prev=$('keypoints');if(prev)prev.remove();
   renderReport(j.answer,Object.assign({},j.precommit),false);
   collapseForm(j);
-  const n=ONESHOT?el('p','저장되지 않는 일회성 분석입니다. 이 화면을 닫거나 새로고침하면 내용이 사라지며, 다시 보려면 같은 정보를 다시 입력해야 합니다.','small muted'):el('p','상담 번호: '+thread+' · 접근 토큰은 이 화면에만 표시되며 새로고침하면 사라집니다. 다시 열려면 번호와 토큰을 보관하세요.','small muted');$('cover').append(n);
+  const n=ONESHOT?el('p','저장되지 않는 일회성 분석입니다. 이 화면을 닫거나 새로고침하면 내용이 사라지며, 다시 보려면 같은 정보를 다시 입력해야 합니다.','small muted'):el('p','상담 번호: '+thread+' · 접근 토큰은 이 화면에만 표시되며 새로고침하면 사라집니다. 다시 열려면 번호와 토큰을 보관하세요.','small muted');$('cover').append(n);if(document.body.classList.contains('has-dash'))$('out').after($('cover'));   // 안내·한계는 결과 아래에서 찾을 수 있게, 핵심 내용이 먼저 보이게
   $('evy').value=(j.precommit.years||[2030])[0];$('report').scrollIntoView({behavior:'auto',block:'start'});
   document.querySelector('.steps li:nth-child(1)').removeAttribute('aria-current');document.querySelector('.steps li:nth-child(2)').setAttribute('aria-current','step')}
 

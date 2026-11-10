@@ -140,6 +140,7 @@ renderReport=function(a,pre,reopened){
   add('살펴본 분야',(a.domains||[]).map(d=>DOM_KO[d]||d).join(', '));c.append(m);
   const out=$('out');out.textContent='';const v=a.verdict;const root=el('div');root.id='verdict';
   /* v10.1: 대시보드형 결과 — 컨트롤 바 → 핵심 결론 → 내 사주의 모습 | 시기별 흐름 → 분야별 해석 → 한계 (dashboard.js). 대시보드가 없으면(구버전 데모) 예전 구성으로 */
+  window.MingliPre={pillars:pre.pillars,calc:pre.calc};   // 내 사주·근거 화면용(실제 응답의 네 기둥·계산 상태)
   document.body.classList.toggle('has-dash',!!(window.MingliDash&&v.profile));document.body.classList.toggle('is-static',!!STATIC);
   if(window.MingliDash&&v.profile){root.append(window.MingliDash.build(a))}
   else{

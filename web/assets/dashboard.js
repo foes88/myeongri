@@ -88,20 +88,50 @@ function viewNav(){
   [['home','홈'],['life','시기'],['year','연도 풀이'],['basis','내 사주·근거']].forEach(([v,t])=>{const a=E('a',t);a.dataset.view=v;a.href='#/'+v;n.append(a)});return n}
 function ctxBar(){const c=E('div',null,'dash-ctx');c.append(E('p',null,'ctx-line'),E('div',null,'ctx-banner'),E('p',null,'ctx-note'));return c}
 function homeButtons(vm){
-  const row=E('div',null,'dash-home-actions');   // 홈의 주행동: 머리 문장 바로 아래(신호 목록이 길어도 첫 화면 안)
+  const row=E('div',null,'dash-home-actions');   // 홈의 행동: 주행동(이 해 자세히 읽기) + 보조(인생 전체 시기 보기). 머리 문장 바로 아래
   const open=E('a','이 해 자세히 읽기','dbtn');open.id='dash-open-year';open.href='#/year';row.append(open);
-  if(vm.years.length>1){const o=E('button','다른 해 살펴보기','dbtn alt');o.type='button';o.id='dash-other-years';o.onclick=()=>{const t=document.querySelector('.dash-flow .tl-node[aria-pressed="true"]')||document.querySelector('.dash-flow .tl-node');if(t){t.scrollIntoView({block:'center'});t.focus({preventScroll:true})}};row.append(o)}
+  const life=E('a','인생 전체 시기 보기','dbtn alt');life.id='dash-open-life';life.href='#/life';row.append(life);
   return row}
+/* 분석한 다른 해 탐색(시기별 흐름·분야×연도 표)은 홈에서는 접어 둔다. 연도 풀이에서는 펼쳐진 채 그대로 있다 */
+function flowFold(vm,S,sel){
+  const n=vm.years.length,span=n>1?vm.years[0]+'–'+vm.years[n-1]+'년':(n?vm.years[0]+'년':'');
+  const d=E('details',null,'dash-flowfold');const sm=E('summary');sm.append(E('b',n>1?'분석한 다른 해 살펴보기':'분야별 판정 한눈에 보기'),E('span','  '+span,'sum-hint'));
+  d.append(sm,flow(vm,S,sel));return d}
 function homeLinks(){
   const links=E('div',null,'dash-links dash-home-links');
-  const b=E('a',null,'dlink');b.id='dash-open-basis';b.href='#/basis';b.append(E('span','내 사주 요약과 해석의 근거·한계'),E('span','›','chev'));A(b.lastChild,{'aria-hidden':'true'});links.append(b);
-  const l=E('a',null,'dlink');l.id='dash-open-life';l.href='#/life';l.append(E('span','인생 전체 시기(10년 큰 흐름) 보기'),E('span','›','chev'));A(l.lastChild,{'aria-hidden':'true'});links.append(l);return links}
+  const b=E('a',null,'dlink');b.id='dash-open-basis';b.href='#/basis';b.append(E('span','내 사주 요약과 해석의 근거·한계'),E('span','›','chev'));A(b.lastChild,{'aria-hidden':'true'});links.append(b);return links}
 
 /* ---------- v12 3단계: 인생 전체 시기(대운) 화면 ---------- */
 const GROUP_PLAIN={비겁:'나와 같은 기운(동료·경쟁)',식상:'표현·기술의 기운',재성:'재물·현실 자원의 기운',관성:'직책·규율의 기운',인성:'배움·도움의 기운'};
 const fmtD=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(iso||'');return m?m[1]+'.'+m[2]+'.'+m[3]:''};
 const fmtDate=d=>d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
 const mdText=iso=>{const m=/^\d{4}-(\d\d)-(\d\d)/.exec(iso||'');return m?(+m[1])+'월 '+(+m[2])+'일':''};
+/* ---------- 내 사주·근거: 원국(네 기둥) · 계산 상태를 해석의 근거와 나눠 위에 보인다 ----------
+   네 기둥·계산 상태는 실제 응답 값을 그대로 쓴다(새 계산·새 해석 없음). 글자 뜻은 한글 독음과 오행 이름으로만 풀고, 개수를 강약·길흉으로 말하지 않는다. */
+const STEM_KO={甲:['갑','나무'],乙:['을','나무'],丙:['병','불'],丁:['정','불'],戊:['무','흙'],己:['기','흙'],庚:['경','쇠'],辛:['신','쇠'],壬:['임','물'],癸:['계','물']};
+const BRANCH_KO={子:['자','물'],丑:['축','흙'],寅:['인','나무'],卯:['묘','나무'],辰:['진','흙'],巳:['사','불'],午:['오','불'],未:['미','흙'],申:['신','쇠'],酉:['유','쇠'],戌:['술','흙'],亥:['해','물']};
+const PILLAR_NAME=[['year','태어난 해'],['month','태어난 달'],['day','태어난 날'],['hour','태어난 시각']];
+/* 내용은 '내 사주·근거' 화면에 들어갈 때만 채우고 다른 화면에서는 비운다(한자 표가 홈·연도 풀이에 중복으로 남지 않게) */
+function basisSaju(){return E('section',null,'basis-saju')}
+function fillSaju(sec){
+  const pre=window.MingliPre||{},P=pre.pillars;
+  if(!P){sec.hidden=true;return sec}
+  sec.hidden=false;
+  const h2=E('h2','내 사주(네 기둥)');h2.setAttribute('aria-level','2');sec.append(h2);
+  sec.append(E('p','태어난 해·달·날·시각을 각각 한자 두 글자로 적은 것입니다. 위 글자는 하늘 기운, 아래 글자는 땅 기운이며, 아래에 한글 읽기와 다섯 기운(나무·불·흙·쇠·물) 이름을 함께 적었습니다.','small muted'));
+  const tb=window.MingliPillarTable?window.MingliPillarTable(P):null;if(tb)sec.append(tb);
+  const dl=E('dl',null,'saju-read');
+  PILLAR_NAME.forEach(([k,nm])=>{const v=P[k];if(!v)return;const s0=STEM_KO[v[0]]||['',''],b0=BRANCH_KO[v[1]]||['',''];
+    dl.append(E('dt',nm+(k==='day'?' · 나의 중심':'')),E('dd',v+' — '+s0[0]+b0[0]+'. 위 글자 '+s0[0]+'('+s0[1]+' 기운), 아래 글자 '+b0[0]+'('+b0[1]+' 기운)'))});
+  sec.append(dl);
+  if(P.day){const s0=STEM_KO[P.day[0]]||['',''];sec.append(E('p','나의 중심은 태어난 날의 하늘 글자 '+P.day[0]+'('+s0[0]+', '+s0[1]+' 기운)입니다. 풀이에서 나를 대표하는 글자로 삼는 전통의 기준이며, 사람의 우열을 가리는 뜻이 아닙니다.','saju-me'))}
+  if(!P.hour){const n=E('div',null,'v12-note');n.append(E('p','출생 시각을 입력하지 않아 태어난 시각의 기둥은 계산하지 않았습니다. 시각을 아시면 입력해 다시 분석하면 네 기둥이 모두 나옵니다.'));sec.append(n)}
+  const c=pre.calc;
+  if(c){const h2b=E('h2','계산 상태');h2b.setAttribute('aria-level','2');sec.append(h2b);
+    const box=E('div',null,'calc calc-'+(c.level||''));box.append(E('p',c.title||'','saju-calc-title'));
+    const ul=E('ul');(c.items||[]).forEach(t=>ul.append(E('li',t)));(c.alerts||[]).forEach(t=>ul.append(E('li',String(t))));box.append(ul);sec.append(box)}
+  const h2c=E('h2','해석의 근거와 한계');h2c.setAttribute('aria-level','2');sec.append(h2c);
+  return sec}
 function basisHead(){const h=E('h1','내 사주와 해석의 근거','basis-h1');h.tabIndex=-1;h.setAttribute('data-h1','');return h}
 const monthsBetween=(a,b)=>{let m=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());if(b.getDate()<a.getDate())m--;return m};
 const spanText=m=>{if(m<1)return '1개월 미만';const y=Math.floor(m/12),r=m%12;return (y?y+'년':'')+(y&&r?' ':'')+(r?r+'개월':'')};
@@ -447,6 +477,26 @@ function build(a){
   const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const inPeriod=(d,iso)=>iso>=d.start&&iso<=d.end;
   function periodAges(d){const b=birthDate();if(!b)return '';const a=ageAt(b,d.startDate);if(a<0)return '';if(d.clipped)return a+'~'+ageAt(b,d.limitDate)+'세';return a+'~'+(a+9)+'세'}
+  /* ---- PC 비례 대운 띠(시각 보조). 폭은 실제 시작·끝 날짜의 일수에 비례한다(최소 폭 보정 없음). 마우스 전용이며 키보드·보조기술은 같은 선택지를 가진 아래 연표 목록을 쓴다.
+     길흉·점수 그래프가 아니다: 모든 구간의 높이가 같고, 구간의 길이·현재 위치·선택·조회 끝만 보인다 ---- */
+  function bandEl(m,selOrder,today,solar){
+    const day=864e5,d0=toD(m.pre?m.pre.from:m.list[0].start),d1=new Date(toD(m.limitDate).getTime()+day),total=d1-d0;
+    const wrap=E('div',null,'life-bandwrap');wrap.setAttribute('aria-hidden','true');   // 시각 보조: 같은 내용은 아래 연표 목록에 있다(중복 탐색 방지)
+    const fig=E('div',null,'life-band');
+    const seg=(cls,name,sub,flags,a,b,order)=>{const w=Math.max(0,(b-a))/total;const e=E('div',null,'band-seg '+cls);e.style.flex=(w*1000).toFixed(3)+' 1 0';e.dataset.order=String(order);
+      const bi=E('div',null,'bi');bi.append(E('span',name,'bn'));if(sub)bi.append(E('span',sub,'bs'));const f=E('span',null,'bf');flags.forEach(t=>f.append(E('em',t)));bi.append(f);e.append(bi);   // 여백은 안쪽 요소에: 구간 폭 계산에 섞이지 않게
+      e.onclick=()=>{location.hash='#/daeun/'+order};return e};
+    const todayD=toD(today),inPeriodNow=(a,b)=>todayD>=a&&todayD<b;
+    if(m.pre){const a=d0,b=new Date(toD(m.pre.to).getTime()+day);fig.append(seg('pre'+(selOrder===0?' sel':''),'소운 전',solar?'출생~':'',[...(selOrder===0?['선택']:[]),'계산 안 함'],a,b,0))}
+    m.list.forEach(d=>{const a=d.startDate,b=d.clipped?d1:new Date(d.endDate.getTime()+day);
+      const ag=periodAges(d);const flags=[];if(inPeriodNow(a,b))flags.push('지금');if(selOrder===d.order)flags.push('선택');if(d.clipped)flags.push('조회 끝에서 잘림');
+      fig.append(seg((todayD>=b?'past':'')+(inPeriodNow(a,b)?' cur':'')+(selOrder===d.order?' sel':'')+(d.clipped?' clip':''),d.name,ag||fmtDate(a).slice(0,7)+'~',flags,a,b,d.order))});
+    wrap.append(fig);
+    if(todayD>=d0&&todayD<d1){const mk=E('div',null,'band-now');mk.style.left=((todayD-d0)/total*100).toFixed(3)+'%';mk.append(E('span','지금 '+fmtDate(todayD)));fig.append(mk)}   // 오늘 위치(이 기기의 날짜)
+    const ax=E('div',null,'band-axis');ax.append(E('span',fmtD(m.pre?m.pre.from:m.list[0].start).slice(0,4)+'년(출생 해 1월 1일)'),E('span','조회 끝 '+fmtD(m.limitDate)));wrap.append(ax);
+    wrap.append(E('p','폭은 실제 기간의 길이에 비례합니다. 좋고 나쁨이나 운의 높낮이를 나타내지 않습니다.'+(m.list.some(d=>d.clipped)?' 마지막 구간은 조회 가능 범위에서 잘려 있습니다.':''),'band-note small muted'));
+    return wrap}
+  const toD=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(iso);return new Date(+m[1],+m[2]-1,+m[3])};
   /* 시기 데이터가 늦게 도착해 화면을 다시 그릴 때: 포커스가 (로딩) 제목에 있었다면 새 제목으로 이어 준다. 그 사이 사용자가 다른 곳으로 옮겼다면 빼앗지 않는다 */
   function fillLife(){
     const sec=root.querySelector('.dash-life');if(!sec)return;
@@ -481,8 +531,8 @@ function build(a){
       const note=E('div',null,'v12-note');note.append(E('p',(m.levels&&m.levels.DAEUN_VERIFIED===false)?'대운 계산은 아직 독립 검증을 마치지 않았습니다. 참고용으로 보세요.':'대운 계산 상태는 근거와 한계 화면에서 확인할 수 있습니다.'));det.append(note);
       if(!solar)det.append(E('p','음력으로 입력해 나이는 표시하지 않고 날짜만 보입니다.','small muted'));
       const sel2=m.list.find(d=>d.order===selOrder);if(sel2){const go=E('a',(sel2===cur?'지금 시기(':'선택한 시기(')+sel2.name+') 자세히','dbtn');go.href='#/daeun/'+sel2.order;go.id='dash-life-open';det.append(go)}
-      wrap.append(det);sec.append(wrap);return}
-    det.append(daeunDetail(m,S.order,cur,today,solar));wrap.append(det);sec.append(wrap)}
+      wrap.append(det);sec.append(bandEl(m,selOrder,todayISO(),solar),wrap);return}
+    det.append(daeunDetail(m,S.order,cur,today,solar));wrap.append(det);sec.append(bandEl(m,selOrder,today,solar),wrap)}
   function daeunDetail(m,o,cur,today,solar){
     const L=window.MingliLife,box=E('div');
     const miss=()=>{const h=E('h1','없는 시기입니다');h.setAttribute('data-h1','');h.tabIndex=-1;box.append(h,E('p','이 입력에는 그 순번의 대운이 없습니다.'));const b=E('a','인생 전체로','dbtn');b.href='#/life';box.append(b);return box};
@@ -552,12 +602,17 @@ function build(a){
     else if(S.view==='year'||S.view==='basis'){ln.append(crumb(hashOf('home',y),'홈'),sep());
       if(S.view==='year'&&S.order!==null&&S.order!==undefined)ln.append(crumb('#/life','시기'),sep(),crumb(hashOf('daeun',null,null,S.order),pname(S.order)),sep());
       ln.append(document.createTextNode(S.view==='basis'?'내 사주·근거':(y!==null&&y!==undefined?y+'년':'타고난 사주')))}
-    else ln.append(E('b',y!==null&&y!==undefined?'선택한 해 · '+y+'년':'선택한 사주'));
-    if(at&&S.view!=='basis'&&S.view!=='life'&&S.view!=='daeun')ln.append(document.createTextNode(' · '+at+'(양력 1~12월 기준)'));
+    const L0=window.MingliLife,m0=L0&&L0.peek?L0.peek(window.MingliLastBody&&window.MingliLastBody()):null;   // 이미 받아 둔 시기 데이터가 있을 때만(홈을 위해 새로 요청하지 않는다)
+    let inP='';if(m0&&y!==null&&y!==undefined){const os=L0.periodsOfYear(m0,y).filter(o=>o>0),ds=os.map(o=>m0.list.find(d=>d.order===o)).filter(Boolean);
+      if(ds.length===1)inP='이 해는 '+ds[0].name+' 안에 있습니다('+fmtDate(ds[0].startDate)+' ~ '+(ds[0].clipped?fmtD(m0.limitDate)+' 조회 끝':fmtDate(ds[0].endDate))+')';
+      else if(ds.length>1)inP='이 해에 '+ds[0].name+'에서 '+ds[ds.length-1].name+'으로 바뀝니다'}
+    if(S.view==='home'){const bits=[];if(at)bits.push(at+'(양력 1~12월 기준)');if(inP)bits.push(inP);if(bits.length)ln.append(document.createTextNode(bits.join(' · ')))}
     const bn=root.querySelector('.ctx-banner');bn.textContent='';bn.hidden=!(y!==null&&y!==undefined&&y!==ty&&ty>=1901&&ty<=2049&&(S.view==='home'||S.view==='year'));
     if(!bn.hidden){const a2=E('a','올해('+ty+'년)로 돌아가기');a2.href=hashOf(S.view==='home'?'home':'year',ty);bn.append(E('span','지금('+ty+'년)이 아닌 해를 보고 있습니다. '),a2)}
     const td=root.querySelector('#dash-today');if(td){const inR=ty>=1901&&ty<=2049;td.hidden=!inR;const same=y===ty;td.disabled=same;td.textContent=same?'올해':'올해로';if(same)td.setAttribute('aria-current','true');else td.removeAttribute('aria-current');td.onclick=()=>goTo({view:S.view==='basis'?'year':S.view,year:ty,domain:null})}
     const nt=root.querySelector('.ctx-note');nt.textContent=note;nt.hidden=!note;   // 분석 기간을 조정했으면 알린다
+    const ff=root.querySelector('.dash-flowfold');if(ff&&ff.dataset.v!==S.view){ff.dataset.v=S.view;ff.open=S.view!=='home'}
+    const bs=root.querySelector('.basis-saju');if(bs){if(S.view==='basis'){if(!bs.childElementCount)fillSaju(bs)}else bs.textContent=''}
     const ev=root.querySelector('#dash-evidence');if(ev&&S.view==='basis')ev.open=true;
     if(S.view==='life'||S.view==='daeun'||(S.view==='year'&&S.order!==null&&S.order!==undefined))ensureLife();
     fillLife();
@@ -590,7 +645,7 @@ function build(a){
     const cx=document.getElementById('ctxline');if(cx)cx.textContent='지금 보고 있는 것: '+(S.year?S.year+'년 · ':'')+(it?it.span+' ('+it.term+' 구간) · ':'')+nm;
     if(typeof window.MingliChips==='function')window.MingliChips(a,window.MingliSel);
   }
-  root.append(controlBar(vm),viewNav(),ctxBar(),hero(vm),homeLinks(),changes(vm),domains(vm,S,sel),flow(vm,S,sel),basisHead(),evidence(vm),lifeSection());
+  root.append(controlBar(vm),viewNav(),ctxBar(),hero(vm),homeLinks(),changes(vm),domains(vm,S,sel),flowFold(vm,S,sel),basisHead(),basisSaju(),evidence(vm),lifeSection());
   sel({});
   return root}
 

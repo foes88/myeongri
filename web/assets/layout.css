@@ -163,7 +163,7 @@ details.acct-fold>summary::-webkit-details-marker{display:none}
 details.acct-fold>summary::before{content:"▸";font-size:.875rem}details.acct-fold[open]>summary::before{content:"▾"}
 .basis-h1{display:none;font-family:var(--v12-font-title);font-size:var(--v12-fs-h1);line-height:var(--v12-lh-title);margin:.2rem 0 .8rem}
 .dash[data-view="basis"] .basis-h1{display:block}
-.dash[data-view="basis"]>:not(.dash-bar):not(.dash-views):not(.dash-ctx):not(#dash-evidence):not(.basis-h1){display:none}
+.dash[data-view="basis"]>:not(.dash-bar):not(.dash-views):not(.dash-ctx):not(#dash-evidence):not(.basis-h1):not(.basis-saju){display:none}
 /* 시기·대운 화면: 연도 이동(이전 해·올해로·다음 해)과 연도용 추천 질문은 이 화면의 일이 아니므로 숨긴다 */
 body[data-dash-view="life"] .dash-nav,body[data-dash-view="daeun"] .dash-nav{display:none}
 body[data-dash-view="life"] .dash-bar::after,body[data-dash-view="daeun"] .dash-bar::after{display:none !important}
@@ -178,3 +178,60 @@ body[data-dash-view="life"] #session,body[data-dash-view="daeun"] #session{displ
 /* 입력 화면: 분야 체크박스 label 을 탭 대상으로(44px), 안내 접힘 요약도 44px */
 .checks label{min-height:var(--v12-touch)}
 details.inote>summary,#intronote summary,#staticbanner summary{display:inline-flex;align-items:center;min-height:var(--v12-touch);min-width:var(--v12-touch)}
+
+/* ---- 서재(예시 리포트): 목차·고전 출처 링크를 실제 탭 대상(44px)으로, 줄바꿈해도 서로 겹치지 않게 ---- */
+#toc{display:flex;flex-wrap:wrap;gap:2px 4px}
+#toc a{display:inline-flex;align-items:center;min-height:var(--v12-touch);padding:0 10px;border-radius:var(--v12-radius-s);text-decoration:none}
+#toc a:hover{background:var(--v12-subtle)}
+#app ul.plain li a{display:inline-flex;align-items:center;min-height:var(--v12-touch)}
+#app ul.plain li{margin:0}
+
+/* 모든 접힘 요약은 실제 탭 대상 44px 이상(내용은 세로 가운데) */
+summary{min-height:var(--v12-touch);align-content:center}
+
+/* ---- 홈 정리: 접힘으로 옮긴 다른 해 탐색. 연도 풀이에서는 요약줄 없이 펼쳐서 그대로 쓴다 ---- */
+.dash[data-view="year"] .dash-flowfold>summary{display:none}
+.dash-flowfold{border-top:1px solid var(--v12-line);margin:1rem 0 0}
+.dash-flowfold>summary{cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .4rem;color:var(--v12-accent);list-style:none}
+.dash-flowfold>summary::-webkit-details-marker{display:none}
+.dash-flowfold>summary::before{content:"▸";font-size:.875rem}.dash-flowfold[open]>summary::before{content:"▾"}
+.dash[data-view="home"] .dash-ctx .ctx-line:empty{display:none}
+
+/* 결과로 스크롤할 때 고정 머리글(PC) 아래에서 멈춘다 → 컨트롤 바와 화면 이동 탭이 고정 바 밑에 가려지지 않는다 */
+@media (min-width:1000px){#report{scroll-margin-top:var(--v12-header-h)}}
+
+/* 내 사주·근거: 원국(네 기둥)·계산 상태는 이 화면에서만 위에 보이고, 페이지 아래의 계산 상태 접힘은 같은 내용이라 숨긴다 */
+.basis-saju{display:none;margin:0 0 1.2rem}
+.dash[data-view="basis"] .basis-saju{display:block}
+.basis-saju h2{font-size:1.2rem;margin:1.4rem 0 .5rem}
+.saju-read{display:grid;grid-template-columns:minmax(7.5rem,max-content) minmax(0,1fr);gap:4px 14px;margin:.8rem 0}
+.saju-read dt{color:var(--v12-mute-strong)}.saju-read dd{margin:0}
+.basis-saju .calc{background:var(--v12-surface);border:1px solid var(--v12-line);border-radius:var(--v12-radius-s);padding:10px 16px}
+.basis-saju .calc ul{margin:.3rem 0 0;padding-left:1.2rem}
+.saju-calc-title{margin:0;font-weight:700}
+body[data-dash-view="basis"] #status{display:none}
+@media (max-width:560px){.saju-read{grid-template-columns:1fr}.saju-read dt{margin-top:.4rem}}
+
+/* ---- PC 비례 대운 띠(시각 보조): 폭 = 실제 기간 길이. 높이는 모두 같다(높낮이·점수 아님). 모바일에는 보이지 않는다 ---- */
+.life-bandwrap{display:none;margin:0 0 1.4rem}
+@media (min-width:1000px){.life-bandwrap{display:block}}
+.life-band{position:relative;display:flex;gap:0;border:2px solid var(--v12-line-strong);border-radius:var(--v12-radius-s);overflow:visible;background:var(--v12-surface);min-height:92px;margin-top:26px}
+.band-seg{position:relative;box-sizing:border-box;min-width:0;padding:0;border:0;cursor:pointer;overflow:hidden;color:var(--v12-ink);background:var(--v12-surface)}   /* 여백·테두리를 두지 않아 폭이 실제 일수에 정확히 비례한다 */
+.band-seg .bi{display:flex;flex-direction:column;gap:2px;box-sizing:border-box;height:100%;min-width:0;padding:8px 10px}
+.band-seg::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--v12-line-strong);pointer-events:none}
+.band-seg:first-of-type::before{display:none}
+.band-seg:hover{background:var(--v12-subtle)}
+.band-seg .bn{font-weight:700;font-size:.875rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band-seg .bs{font-size:.875rem;color:var(--v12-mute-strong);line-height:1.35;white-space:nowrap}
+.band-seg .bf{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:auto}
+.band-seg .bf em{font-style:normal;font-size:.875rem;font-weight:700;color:var(--v12-accent-ink);line-height:1.3}
+.band-seg.past{background:var(--v12-subtle)}
+.band-seg.pre{background:repeating-linear-gradient(135deg,var(--v12-subtle),var(--v12-subtle) 6px,var(--v12-line) 6px,var(--v12-line) 12px);color:var(--v12-mute-strong)}
+.band-seg.cur{background:var(--v12-accent-soft)}
+.band-seg.sel{outline:3px solid var(--v12-accent);outline-offset:-3px}
+.band-seg.clip::after{content:"";position:absolute;right:0;top:0;bottom:0;border-right:4px dashed var(--v12-ink);pointer-events:none}
+.band-now{position:absolute;top:-26px;bottom:-6px;width:0;border-left:3px solid var(--v12-now);z-index:2;pointer-events:none}
+.band-now span{position:absolute;top:0;left:6px;white-space:nowrap;font-size:.875rem;font-weight:700;color:var(--v12-now);background:var(--v12-bg);padding:0 4px;line-height:1.3}
+.band-axis{display:flex;justify-content:space-between;font-size:.875rem;color:var(--v12-mute-strong);margin-top:6px}
+.band-note{margin:.3rem 0 0}
+@media (forced-colors:active){.band-seg::before{border-left-color:CanvasText}.band-seg.sel{outline-color:Highlight}.band-now{border-color:Highlight}.band-seg.clip::after{border-right-color:CanvasText}}

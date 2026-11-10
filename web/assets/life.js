@@ -61,5 +61,6 @@ async function load(last,call){
   if(!data||!data.list.length)return {status:'error',message:'이 입력에서는 대운 구간을 찾지 못했습니다.'};
   cache.set(k,data);return {status:'ok',data}
 }
-window.MingliLife={load,model,periodsOfYear,yearsOfPeriod,turnDate,hangul,key,clear:()=>cache.clear(),MAX_YEAR};
+const peek=(last)=>(last&&last.birth_date)?(cache.get(key(last))||null):null;   // 이미 받아 둔 데이터만 돌려준다(홈을 위해 새로 요청하지 않는다)
+window.MingliLife={load,peek,model,periodsOfYear,yearsOfPeriod,turnDate,hangul,key,clear:()=>cache.clear(),MAX_YEAR};
 })();

@@ -43,16 +43,24 @@ def nz(t):
     return re.sub(r"\s+", "", str(t))
 
 
+def open_flow(p):
+    """홈에서는 '분석한 다른 해 살펴보기'가 접혀 있다. 연도 노드를 누르는 점검은 먼저 펼친다."""
+    if not p.evaluate("document.querySelector('.dash-flowfold').open"):
+        p.click(".dash-flowfold > summary")
+
+
 def test_result_lands_on_home_with_the_answer_and_only_the_overview(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     run(p, "r5")
     assert view(p) == "home" and h(p) == "#/home/2027"
-    assert p.is_visible("#verdict .dash-conclusion .concl-text") and p.is_visible("#dash-open-year") and p.is_visible("#dash-other-years")
+    assert p.is_visible("#verdict .dash-conclusion .concl-text") and p.is_visible("#dash-open-year") and p.is_visible("#dash-open-life")   # 주행동 + 보조 행동(인생 전체 시기 보기)
     for hidden in (".dash-changes", ".dash-domains", ".dash-months", "#dash-evidence", ".hero-more", ".hero-sub"):
         assert not p.is_visible(f"#dash {hidden}"), hidden                     # 홈에는 답·행동·시기별 흐름만(자세한 것은 연도 풀이)
-    assert p.is_visible(".dash-flow .timeline")
+    assert not p.evaluate("document.querySelector('.dash-flowfold').open") and not p.is_visible(".dash-flow .timeline")   # v12: 다른 해 탐색은 접혀 있다
+    p.click(".dash-flowfold > summary")
+    assert p.is_visible(".dash-flow .timeline")                                  # 펼치면 그대로 있다
     ctxline = p.inner_text(".dash-ctx .ctx-line")
-    assert "선택한 해 · 2027년" in ctxline and "만 42~43세" in ctxline          # 1984-06-15생: 2027년 입춘~다음 입춘 동안 만 42→43세
+    assert "2027" not in ctxline and "만 42~43세" in ctxline                      # 연도는 제목("2027년의 흐름")이 말하므로 되풀이하지 않는다. 1984-06-15생: 2027년 만 42→43세
     assert "1984" not in h(p) and "06-15" not in h(p)                           # 출생 정보는 URL 에 없다
     ctx.close()
 
@@ -105,6 +113,7 @@ def test_domain_tab_changes_url_without_adding_history_and_back_restores_context
 def test_range_year_pick_opens_year_page_and_back_returns_to_the_previous_year(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     run(p, "r5")
+    open_flow(p)
     p.locator("#verdict .tl-node[data-year='2029']").click()
     assert view(p) == "year" and h(p) == "#/year/2029" and p.inner_text("#h-concl") == "2029년의 흐름"
     p.go_back()
@@ -138,6 +147,7 @@ def test_hash_year_outside_the_range_reanalyzes_that_year(browser, one):
 def test_reload_shows_the_form_with_the_url_year_and_resubmit_returns_to_the_same_page(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     run(p, "r5")
+    open_flow(p)
     p.locator("#verdict .tl-node[data-year='2030']").click()
     p.locator("#verdict .dtab[data-domain=wealth]").click()
     assert h(p) == "#/year/2030/wealth"
@@ -160,6 +170,7 @@ def test_today_button_and_not_now_banner_use_the_clock(browser, one):
     p.goto(one["base"] + "/consult.html")
     run(p, "r5", y1="2027")
     assert not p.is_visible(".dash-ctx .ctx-banner") and p.is_disabled("#dash-today") and p.inner_text("#dash-today") == "올해"   # 지금 보는 해가 올해
+    open_flow(p)
     p.locator("#verdict .tl-node[data-year='2029']").click()
     assert p.is_visible(".dash-ctx .ctx-banner") and "올해(2027년)로" in p.inner_text(".dash-ctx .ctx-banner")
     assert p.inner_text("#dash-today") == "올해로" and p.is_enabled("#dash-today")

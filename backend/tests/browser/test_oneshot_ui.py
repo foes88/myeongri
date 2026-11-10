@@ -292,6 +292,9 @@ def test_mvp_human_flow_loading_year_switch_multi_year_follow_up(browser, one):
     assert head2031 != head2030  # 연도를 바꾸면 해설도 달라진다(같은 문장을 연도만 바꿔 되풀이하지 않는다)
     # 5년 범위: 정보 구조가 달라진다(기간 핵심 흐름 + 연도별 한 줄)
     p.click("#dash-to5")
+    p.wait_for_selector("#verdict .dash-flowfold", state="attached", timeout=60000)
+    p.wait_for_function("document.querySelectorAll('#verdict .tl-node').length===5", timeout=60000)
+    p.evaluate("document.querySelector('.dash-flowfold').open=true")   # v12: 홈에서는 다른 해 탐색이 접혀 있어 먼저 펼친다(동작 확인 대상은 그대로)
     p.wait_for_selector("#verdict .timeline .tl-node", timeout=60000)
     assert p.locator("#verdict .tl-node").count() == 5 and bodies is not None
     # 연도를 고르면 그 해의 풀이가 해 패널과 분야 상세에 나타난다
