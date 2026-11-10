@@ -69,7 +69,7 @@ h1{font-size:var(--v12-fs-h1);line-height:var(--v12-lh-title)}
 .v12-pair>div{padding:11px 14px;border-radius:var(--v12-radius-s);line-height:1.65}
 .v12-pair .s{background:var(--v12-opp-soft);border-left:4px solid var(--v12-opp)}
 .v12-pair .c{background:var(--v12-cau-soft);border-left:4px solid var(--v12-cau)}
-.v12-pair b{display:block;font-size:.8125rem;color:var(--v12-mute);font-weight:500}
+.v12-pair b{display:block;font-size:.875rem;color:var(--v12-mute);font-weight:500}
 /* 안내·지금 아님 띠 */
 .v12-note{background:var(--v12-note-bg);border:1px solid var(--v12-note-line);border-radius:var(--v12-radius-s);padding:10px 14px;font-size:.9375rem;line-height:1.65;margin:14px 0}
 .v12-banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--v12-now-soft);border:1px solid var(--v12-cau-line);border-radius:var(--v12-radius-s);padding:8px 14px;font-size:.9375rem;margin:0 0 16px}
@@ -80,10 +80,10 @@ ul.v12-list>li{border-bottom:1px solid var(--v12-line)}ul.v12-list>li:last-child
 .v12-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 14px;min-height:56px;text-decoration:none;color:var(--v12-ink)}
 .v12-row:hover{background:var(--v12-subtle)}
 .v12-row .a{font-size:.875rem;color:var(--v12-mute);font-variant-numeric:tabular-nums;line-height:1.4}
-.v12-row .t{line-height:1.45}.v12-row .t small{display:block;font-size:.84rem;color:var(--v12-mute)}
+.v12-row .t{line-height:1.45}.v12-row .t small{display:block;font-size:.875rem;color:var(--v12-mute)}
 .v12-row[aria-current="true"]{background:var(--v12-accent-soft);box-shadow:inset 4px 0 0 var(--v12-accent)}
 .v12-row.now .t::after{content:" · 지금";color:var(--v12-now);font-weight:700;font-size:.875rem}
-.v12-row.off{color:var(--v12-mute);background:repeating-linear-gradient(135deg,var(--v12-subtle),var(--v12-subtle) 6px,var(--v12-line) 6px,var(--v12-line) 12px)}
+.v12-row.off{color:var(--v12-mute-strong);background:repeating-linear-gradient(135deg,var(--v12-subtle),var(--v12-subtle) 6px,var(--v12-line) 6px,var(--v12-line) 12px)}
 .v12-edge{font-size:.875rem;color:var(--v12-mute);padding:10px 14px;border-top:1px dashed var(--v12-line);background:var(--v12-subtle)}
 /* 간지 */
 .v12-gj{display:inline-flex;gap:1px;font-family:var(--v12-font-title);font-weight:700}
@@ -93,7 +93,7 @@ ul.v12-list>li{border-bottom:1px solid var(--v12-line)}ul.v12-list>li:last-child
 details.v12-why{border-top:1px solid var(--v12-line);margin-top:16px}
 details.v12-why>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;list-style:none;font-weight:700;color:var(--v12-accent)}
 details.v12-why>summary::-webkit-details-marker{display:none}
-details.v12-why>summary::before{content:"▸";font-size:.8rem}
+details.v12-why>summary::before{content:"▸";font-size:.875rem}
 details.v12-why[open]>summary::before{content:"▾"}
 /* 연도 이동 바(새 화면용): 모바일 하단 고정, 데스크톱은 본문 아래 */
 .v12-yearbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;padding:8px 16px;background:var(--v12-surface);border-top:1px solid var(--v12-line)}
@@ -126,7 +126,6 @@ details.v12-why[open]>summary::before{content:"▾"}
 .dash[data-view="home"] .dash-changes,.dash[data-view="home"] .dash-domains,.dash[data-view="home"] .dash-months,.dash[data-view="home"] #dash-evidence,.dash[data-view="home"] .hero-row,.dash[data-view="home"] .hero-sub{display:none}
 .dash[data-view="year"] .dash-home-actions,.dash[data-view="year"] .dash-home-links{display:none}
 /* 내 사주·근거: 근거 상자만 */
-.dash[data-view="basis"]>:not(.dash-bar):not(.dash-views):not(.dash-ctx):not(#dash-evidence){display:none}
 
 .dash-ctx .ctx-line a{justify-content:center}
 /* 모바일: 하단 이동 바에 '올해로' 버튼이 있으므로 띠의 링크는 숨기고 한두 줄로 줄인다(홈의 주요 버튼이 고정 바에 가리지 않게) */
@@ -154,3 +153,23 @@ div.v12-row{cursor:default}
   .dash[data-view="life"] #dash-life-open{display:none}
 }
 @media (min-width:1000px){.life-two{align-items:start}}
+
+/* ---- 접근성 보강(측정 기준): 빗금 위 글자 대비 4.5:1, 14px 미만 글자 없음, 계산 상태 요약·내 리포트 저장 요약 44px ---- */
+.v12-row.off .a,.v12-row.off .t small{color:var(--v12-mute-strong)}
+#status summary,.calc-fold>summary,details.acct-fold>summary{min-height:var(--v12-touch);display:flex;align-items:center;cursor:pointer}
+details.acct-fold{border-top:1px solid var(--v12-line);margin-top:.6rem}
+details.acct-fold>summary{font-weight:700;color:var(--v12-accent);list-style:none;gap:.5rem}
+details.acct-fold>summary::-webkit-details-marker{display:none}
+details.acct-fold>summary::before{content:"▸";font-size:.875rem}details.acct-fold[open]>summary::before{content:"▾"}
+.basis-h1{display:none;font-family:var(--v12-font-title);font-size:var(--v12-fs-h1);line-height:var(--v12-lh-title);margin:.2rem 0 .8rem}
+.dash[data-view="basis"] .basis-h1{display:block}
+.dash[data-view="basis"]>:not(.dash-bar):not(.dash-views):not(.dash-ctx):not(#dash-evidence):not(.basis-h1){display:none}
+/* 시기·대운 화면: 연도 이동(이전 해·올해로·다음 해)과 연도용 추천 질문은 이 화면의 일이 아니므로 숨긴다 */
+body[data-dash-view="life"] .dash-nav,body[data-dash-view="daeun"] .dash-nav{display:none}
+body[data-dash-view="life"] .dash-bar::after,body[data-dash-view="daeun"] .dash-bar::after{display:none !important}
+body[data-dash-view="life"] #chips,body[data-dash-view="daeun"] #chips,body[data-dash-view="life"] #ctxline,body[data-dash-view="daeun"] #ctxline{display:none}
+@media (max-width:999px){body[data-dash-view="life"].has-dash main,body[data-dash-view="daeun"].has-dash main{padding-bottom:40px}}
+.life-link{display:flex;justify-content:space-between;align-items:center;min-height:52px;margin:1.2rem 0 0;padding:0 4px;border-top:1px solid var(--v12-line);border-bottom:1px solid var(--v12-line);text-decoration:none;color:var(--v12-accent);font-weight:500}
+.life-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.life-tag{display:inline-flex;align-items:center;font-size:.875rem;font-weight:700;border:1.5px solid currentColor;border-radius:99px;padding:0 10px;line-height:22px;white-space:nowrap}
+.life-tag.turn{color:var(--v12-now)}.life-tag.done{color:var(--v12-accent)}.life-tag.go{color:var(--v12-mute-strong);font-weight:500}.life-tag.none{color:var(--v12-mute-strong);font-weight:500;border-style:dashed}

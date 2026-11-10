@@ -86,11 +86,11 @@
   </form>
 
   <section id="acct" class="doc acct" hidden aria-label="회원">
-    <div id="acct-out"><h2>내 리포트 저장 <span class="small muted">(선택)</span></h2>
+    <div id="acct-out"><details class="acct-fold"><summary>내 리포트 저장 (선택) · 로그인이 필요합니다</summary>
       <p class="small muted"><b>저장하려면 로그인이 필요합니다.</b> 출생 정보 원문은 저장하지 않습니다.</p>
       <div class="grid"><div><label for="acct-mail">이메일</label><input id="acct-mail" type="email" autocomplete="username" maxlength="254"></div>
         <div><label for="acct-pw">비밀번호<span class="hint">10자 이상, 영문+숫자</span></label><input id="acct-pw" type="password" autocomplete="current-password" maxlength="200"></div></div>
-      <p><button type="button" class="primary" id="acct-login">로그인</button> <button type="button" class="sec" id="acct-reg">가입</button></p></div>
+      <p><button type="button" class="primary" id="acct-login">로그인</button> <button type="button" class="sec" id="acct-reg">가입</button></p></details></div>
     <div id="acct-in" hidden><p><b id="acct-email"></b> · 저장한 리포트 <span id="acct-n">0</span>건 <button type="button" class="sec" id="acct-logout">로그아웃</button></p>
       <ul id="mylist" class="plain"></ul>
       <details><summary>계정 삭제</summary><p class="small muted">계정과 저장된 모든 리포트·상담 기록이 즉시 삭제되며 되돌릴 수 없습니다.</p>
@@ -427,7 +427,8 @@ function renderRecord(a,question){
 }
 
 function collapseForm(j){const yrs=(j.precommit.years||[]);$('formsum').textContent='분석 완료 · '+(yrs.length?yrs.join('·')+'년':'원국')+' · '+(j.answer.domains||[]).map(d=>DOM_KO[d]||d).join(', ');
-  $('f').hidden=true;$('intronote').hidden=true;$('formbar').hidden=false;$('session').after($('acct'))}
+  $('f').hidden=true;$('intronote').hidden=true;$('formbar').hidden=false;{const st=$('status');(st&&!st.hidden?st:$('session')).after($('acct'))}   // 계산 상태가 저장(로그인)보다 먼저
+}
 $('formedit').addEventListener('click',()=>{$('f').after($('acct'));$('f').hidden=false;$('intronote').hidden=false;$('formbar').hidden=true;$('f').scrollIntoView({block:'start'})});
 function begin(j){thread=ONESHOT?'oneshot':j.thread_id;token=ONESHOT?'':j.access_token;recordNo=0;localRecords.length=0;$('session').hidden=false;
   const prev=$('keypoints');if(prev)prev.remove();

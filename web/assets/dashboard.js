@@ -102,12 +102,18 @@ const GROUP_PLAIN={비겁:'나와 같은 기운(동료·경쟁)',식상:'표현�
 const fmtD=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(iso||'');return m?m[1]+'.'+m[2]+'.'+m[3]:''};
 const fmtDate=d=>d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
 const mdText=iso=>{const m=/^\d{4}-(\d\d)-(\d\d)/.exec(iso||'');return m?(+m[1])+'월 '+(+m[2])+'일':''};
+function basisHead(){const h=E('h1','내 사주와 해석의 근거','basis-h1');h.tabIndex=-1;h.setAttribute('data-h1','');return h}
+const monthsBetween=(a,b)=>{let m=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());if(b.getDate()<a.getDate())m--;return m};
+const spanText=m=>{if(m<1)return '1개월 미만';const y=Math.floor(m/12),r=m%12;return (y?y+'년':'')+(y&&r?' ':'')+(r?r+'개월':'')};
+const dayAfter=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+1);return x};
+const todayDate=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
 function lifeSection(){const s=E('section',null,'dash-life');s.setAttribute('aria-live','polite');return s}
 
 /* ---------- B 핵심 결론 ---------- */
 function hero(vm){
   const s=E('section',null,'dash-conclusion');s.setAttribute('aria-labelledby','h-concl');
-  const k=E('div',null,'hero-head');const h=E('h2','');h.id='h-concl';k.append(h,E('span','','hero-tone'));s.append(k);
+  const k=E('div',null,'hero-head');const h=E('h2','');h.id='h-concl';h.setAttribute('aria-level','1');   // 화면의 1수준 제목(숨은 입력 화면 제목 대신)
+  k.append(h,E('span','','hero-tone'));s.append(k);
   s.append(E('p','','concl-text'),E('p','','hero-sub'),homeButtons(vm),E('dl',null,'hero-signals'));
   const act=E('div',null,'hero-actions');
   const ask=E('button','궁금한 점 물어보기','hero-ask');ask.type='button';ask.onclick=()=>{const q=document.getElementById('q2');if(!q)return;const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;q.scrollIntoView({block:'center',behavior:red?'auto':'smooth'});q.focus({preventScroll:true})};
@@ -160,14 +166,14 @@ function fillChanges(vm,S,root){
 /* ---------- 5 해석의 근거(기본 접힘): 사주 구조 요약 + 내 사주의 모습(오행·계절) + 해석의 한계 ---------- */
 function natalBlock(vm){
   const p=vm.profile,d=E('div',null,'ev-natal');if(!p)return d;
-  d.append(E('h3','이 사주의 가장 뚜렷한 특징'),E('p',p.conclusion,'ev-concl'));
+  const nh=E('h3','이 사주의 가장 뚜렷한 특징');nh.setAttribute('aria-level','2');d.append(nh,E('p',p.conclusion,'ev-concl'));
   const re=p.reality||[];
   const timeLine=re.find(t=>t.indexOf('선택한 시기에 달라지는 조건')===0);
   const change=vm.multi&&vm.v.period&&vm.v.period.summary&&vm.v.period.summary.length>1?vm.v.period.summary[1]:(timeLine?timeLine.replace(/^선택한 시기에 달라지는 조건\s*[—-]\s*/,''):(vm.multi&&vm.v.period&&vm.v.period.summary?vm.v.period.summary[0]:null));
   const viewRaw=re.find(t=>/방향이 읽힙니다|판단을 유보|함께 있어 하나로|맞서/.test(t))||re.find(t=>t!==timeLine)||null;const view=viewRaw?first(viewRaw):null;
   const tend=vm.ss&&vm.ss.sections&&vm.ss.sections[0]?first(vm.ss.sections[0].text):null;const feat=tend||(vm.ss&&vm.ss.summary?vm.ss.summary.replace(/^한 줄로 말하면,\s*/,''):null);
   const trio=E('div',null,'concl-trio');
-  [['이 사주의 특징',feat],['선택한 시기의 변화',change],['참고할 관점',view]].forEach(([lab,txt])=>{const x=E('div',null,'trio-item');x.append(E('h4',lab));x.append(E('p',txt||'이 항목은 근거가 부족해 말하지 않습니다.',txt?'':'muted'));trio.append(x)});
+  [['이 사주의 특징',feat],['선택한 시기의 변화',change],['참고할 관점',view]].forEach(([lab,txt])=>{const x=E('div',null,'trio-item');const th4=E('h4',lab);th4.setAttribute('aria-level','3');x.append(th4);x.append(E('p',txt||'이 항목은 근거가 부족해 말하지 않습니다.',txt?'':'muted'));trio.append(x)});
   d.append(trio);
   const d1=E('details',null,'fold');d1.append(E('summary','왜 그렇게 읽나요?'));const u1=E('ul');(p.why||[]).forEach(t=>u1.append(E('li',t)));d1.append(u1);
   const d2=E('details',null,'fold');d2.append(E('summary','판단이 달라질 수 있는 조건'));const u2=E('ul');(p.conditions||[]).forEach(t=>u2.append(E('li',t)));d2.append(u2);
@@ -265,23 +271,23 @@ function fillYearPanel(vm,S,root,sel){
   const yp=root.querySelector('#dash-year-panel');if(!yp)return;yp.textContent='';
   const y=S.year;if(y===null||y===undefined){return}
   const r=vm.row(y),m=tv(r.tone),ow=vm.block(y,'overall')||{},why=ow.why||{},th=vm.theme(y);
-  const hd=E('div',null,'yp-head');hd.append(E('h3',y+'년'),E('span',m[0]+' '+m[1],'chip '+m[2]));if(r.standout)hd.append(E('span','★ 가장 달라지는 해','chip star'));  yp.append(hd);
+  const hd=E('div',null,'yp-head');const yh3=E('h3',y+'년');yh3.setAttribute('aria-level','2');hd.append(yh3,E('span',m[0]+' '+m[1],'chip '+m[2]));if(r.standout)hd.append(E('span','★ 가장 달라지는 해','chip star'));  yp.append(hd);
   const L=E('div',null,'yp-left'),R=E('div',null,'yp-right'),ycols=E('div',null,'yp-cols');
   /* 1 핵심 결론 */
-  const core=E('div',null,'yp-core');core.append(E('h4','핵심 결론'));
+  const core=E('div',null,'yp-core');const ch4=E('h4','핵심 결론');ch4.setAttribute('aria-level','3');core.append(ch4);
   const heroKeys=new Set();root.querySelectorAll('.dash-conclusion .concl-text,.dash-conclusion .hero-sub').forEach(e=>heroKeys.add(key18(e.textContent)));
   const lead0=r.change||ow.headline,lead=lead0&&!heroKeys.has(key18(lead0))?lead0:null;if(lead)core.append(E('p',lead,'yp-change'));
   if(r.caution)core.append(E('p','주의: '+r.caution,'yp-caution'));
   if(lead||r.caution)L.append(core);
   /* 2 자세한 풀이 */
-  const det=E('div',null,'yp-detail');det.append(E('h4','자세한 풀이'));let n=0;
+  const det=E('div',null,'yp-detail');const dh4=E('h4','자세한 풀이');dh4.setAttribute('aria-level','3');det.append(dh4);let n=0;
   const para=(label,texts,max)=>{const t=uniq(texts).slice(0,max||2);if(!t.length)return;n++;const d=E('div',null,'yp-para');d.append(E('b',label,'ypl'),E('span',t.join(' ')));det.append(d)};
   para('타고난 사주에서는',why.natal,1);
   if(S.domain!=='overall')para('이 해에 달라지는 조건은',[r.why].concat(why.period||[]),2);
   else{n++;const d=E('div',null,'yp-para');d.append(E('b','이 해에 달라지는 조건은','ypl'),E('span','아래 ‘분야별 해석 · 종합운’에 자세히 풀어 두었습니다. 다른 분야의 조건을 보려면 분야 탭을 바꿔 보세요.'));det.append(d)}
   if(th)para('이 해의 주제는',[th.theme+' '+th.link]);
   const sg=vm.seg(y);
-  if(sg.length>1){n++;const w=E('div',null,'yp-seg');w.append(E('h5','이 해의 구간(입춘·큰 흐름 교체 기준)'));const ul=E('ul');sg.forEach(s=>{const li=E('li');li.append(E('b',s.label),document.createTextNode(' ('+s.days+'일)'+(s.note?' · '+s.note:'')));ul.append(li)});w.append(ul);
+  if(sg.length>1){n++;const w=E('div',null,'yp-seg');const sh5=E('h5','이 해의 구간(입춘·큰 흐름 교체 기준)');sh5.setAttribute('aria-level','4');w.append(sh5);const ul=E('ul');sg.forEach(s=>{const li=E('li');li.append(E('b',s.label),document.createTextNode(' ('+s.days+'일)'+(s.note?' · '+s.note:'')));ul.append(li)});w.append(ul);
     w.append(E('p','구간이 나뉘면 짧은 구간의 변화를 한 해 전체의 특징으로 읽지 않습니다.','small muted'));det.append(w)}
   const lim=uniq([].concat(why.against||[]).concat(ow.counter||[])).slice(0,2);
   {n++;const d=E('div',null,'yp-para yp-limit');d.append(E('b','반대로 보는 근거와 한계','ypl'),E('span',(lim.length?lim.join(' ')+' ':'')+'이 풀이는 전통 명리학의 해석이며, 일어날 일을 알려 주거나 보장하지 않습니다.'));det.append(d)}
@@ -289,7 +295,7 @@ function fillYearPanel(vm,S,root,sel){
   /* 3 현실에서 생각해 볼 점 */
   const domThink=S.domain!=='overall'?((vm.block(y,S.domain)||{}).think||[]):[];   // 아래 분야 패널에 이미 있는 조언은 해 패널에서 빼 같은 문장이 한 화면에 두 번 나오지 않게 한다
   const think=uniq((ow.think||[]).filter(x=>domThink.indexOf(x)<0)).slice(0,2);
-  if(think.length||th){const w=E('div',null,'yp-think');w.append(E('h4','현실에서 생각해 볼 점'));if(think.length){const ul=E('ul');think.forEach(t=>ul.append(E('li',t)));w.append(ul)}
+  if(think.length||th){const w=E('div',null,'yp-think');const th4b=E('h4','현실에서 생각해 볼 점');th4b.setAttribute('aria-level','3');w.append(th4b);if(think.length){const ul=E('ul');think.forEach(t=>ul.append(E('li',t)));w.append(ul)}
     if(th&&th.prep)w.append(E('p','준비해 볼 일: '+th.prep,'yprep'));R.append(w)}
   ycols.append(L,R);yp.append(ycols);
 }
@@ -461,11 +467,11 @@ function build(a){
       const range=fmtDate(d.startDate)+' ~ '+(d.clipped?'조회 가능 '+fmtD(m.limitDate):fmtDate(d.endDate));
       ul.append(row('#/daeun/'+d.order,isNow?'now':'',ag||fmtDate(d.startDate).slice(0,7),d.name,range,'',d.name+', '+(ag?ag+', ':'')+range+(isNow?', 현재 시기':''),selOrder===d.order&&(S.view==='daeun'||S.view==='life')))});
     const edge=E('li',null,'v12-edge');edge.textContent='조회 가능 범위는 '+m.limitYear+'년('+fmtD(m.limitDate)+')까지입니다. 그 이후는 계산하지 않습니다.';ul.append(edge);
-    aside.append(E('h2','인생 전체','life-aside-h'),ul);
+    aside.append(E('div','인생 전체','life-aside-h'),ul);if(S.view==='life')aside.append(basisLink());   // 모바일 시기 화면은 연표만 보이므로 근거 링크도 연표 쪽에
     const wrap=E('div',null,'v12-two life-two');wrap.append(aside);
     /* 상세 */
     const det=E('div',null,'life-detail v12-read');
-    if(S.view==='life'){const hd=h1('시기 탐색');det.append(hd,E('p','대운은 10년 단위로 바뀌는 큰 흐름을 가리키는 전통 용어입니다. 날짜는 계산한 구간을 그대로 쓰며, 서비스마다 며칠 다를 수 있습니다.','small muted'));
+    if(S.view==='life'){const hd=h1('시기 탐색');sec.append(hd);det.append(E('p','대운은 10년 단위로 바뀌는 큰 흐름을 가리키는 전통 용어입니다. 날짜는 계산한 구간을 그대로 쓰며, 서비스마다 며칠 다를 수 있습니다.','small muted'));
       const note=E('div',null,'v12-note');note.append(E('p',(m.levels&&m.levels.DAEUN_VERIFIED===false)?'대운 계산은 아직 독립 검증을 마치지 않았습니다. 참고용으로 보세요.':'대운 계산 상태는 근거와 한계 화면에서 확인할 수 있습니다.'));det.append(note);
       if(!solar)det.append(E('p','음력으로 입력해 나이는 표시하지 않고 날짜만 보입니다.','small muted'));
       const sel2=m.list.find(d=>d.order===selOrder);if(sel2){const go=E('a',(sel2===cur?'지금 시기(':'선택한 시기(')+sel2.name+') 자세히','dbtn');go.href='#/daeun/'+sel2.order;go.id='dash-life-open';det.append(go)}
@@ -476,14 +482,22 @@ function build(a){
     const miss=()=>{const h=E('h1','없는 시기입니다');h.setAttribute('data-h1','');h.tabIndex=-1;box.append(h,E('p','이 입력에는 그 순번의 대운이 없습니다.'));const b=E('a','인생 전체로','dbtn');b.href='#/life';box.append(b);return box};
     const yearRows=(ys,ctxOrder)=>{const u=E('ul',null,'v12-list');
       ys.forEach(y=>{const li=E('li'),no=m.preYears.indexOf(y)>=0,ps=L.periodsOfYear(m,y),turn=ps.length>1?L.turnDate(m,y):null,at=ageText(y);
+        const analyzed=vm.years.indexOf(y)>=0&&!no;   // 이미 분석한 해(이 결과에 들어 있음)
         const segs=m.years[y]||[],sw=L.hangul((segs[segs.length-1]||{}).sewun);
-        const tone=vm.years.indexOf(y)>=0?tv((vm.block(y,'overall')||{}).tone||(vm.row(y)||{}).tone):null;
+        const tone=analyzed?tv((vm.block(y,'overall')||{}).tone||(vm.row(y)||{}).tone):null;
         let sub='';if(turn){const names=ps.map(x=>x===0?'소운 전':((m.list.find(d=>d.order===x)||{}).name||x+'번째 대운'));sub='이 해 '+mdText(turn)+' 무렵 '+names[0]+'에서 '+names[names.length-1]+'으로 바뀝니다.'}
         if(no)sub=(sub?sub+' ':'')+'첫 대운 시작 전 구간이 있어 이 해의 해석은 제공하지 않습니다.';
         const cls='v12-row'+(no?' off':'')+(y===thisYear()?' now':'');
-        const inner=(a)=>{a.append(E('span',String(y)+(at?'\n'+at.replace('만 ','').replace('(양력 1~12월 기준)',''):''),'a'));const t=E('span',sw?sw+'년':'','t');if(sub)t.append(E('small',sub));a.append(t);a.append(tone&&tone[1]?E('span',tone[0]+' '+tone[1],'chip '+tone[2]):E('span',''))};
-        if(no){const d=E('div',null,cls);d.setAttribute('aria-label',y+'년, 해석 없음, 첫 대운 시작 전 구간 포함');inner(d);li.append(d)}
-        else{const a=E('a',null,cls);a.href=hashOf('year',y,'overall',ctxOrder);a.setAttribute('aria-label',y+'년'+(sw?', '+sw+'년':'')+(at?', '+at:'')+(tone&&tone[1]?', '+tone[1]:'')+(turn?', 대운 교체 해':''));inner(a);li.append(a)}
+        // 표시는 서로 다른 두 사실을 따로 보인다: ① 대운 교체 해인가(날짜 사실) ② 해석이 있는가(분석 여부)
+        const tags=E('span',null,'life-tags');
+        if(turn)tags.append(E('span','대운 교체 해','life-tag turn'));
+        if(no)tags.append(E('span','해석 없음','life-tag none'));
+        else if(analyzed)tags.append(E('span','분석됨'+(tone&&tone[1]?' · '+tone[0]+' '+tone[1]:''),'life-tag done'));
+        else tags.append(E('span','눌러서 분석','life-tag go'));
+        const inner=(a)=>{a.append(E('span',String(y)+(at?'\n'+at.replace('만 ',''):''),'a'));const t=E('span',sw?sw+'년':'','t');if(sub)t.append(E('small',sub));t.append(tags);a.append(t);a.append(E('span',''))};
+        const lab=y+'년'+(sw?', '+sw+'년':'')+(at?', '+at:'')+(turn?', 대운 교체 해':'')+(no?', 해석 없음':(analyzed?', 분석됨'+(tone&&tone[1]?' '+tone[1]:''):', 눌러서 분석'));
+        if(no){const d=E('div',null,cls);d.setAttribute('aria-label',lab);inner(d);li.append(d)}
+        else{const a=E('a',null,cls);a.href=hashOf('year',y,'overall',ctxOrder);a.setAttribute('aria-label',lab);inner(a);li.append(a)}
         u.append(li)});return u};
     if(o===0){
       const pre=m.pre;if(!pre)return miss();
@@ -497,6 +511,10 @@ function build(a){
     const h=E('h1',(ag?ag+' · ':'')+d.name+' ',null);h.setAttribute('data-h1','');h.tabIndex=-1;if(isNow)h.append(E('span','지금','chip t-mix'));box.append(h);
     const dl=E('dl',null,'life-facts');const kv=(k,v)=>{dl.append(E('dt',k),E('dd',v))};
     kv('기간',fmtDate(d.startDate)+' ~ '+(d.clipped?fmtD(m.limitDate)+'(조회 가능 끝)':fmtDate(d.endDate)));
+    {const t0=todayDate(),endEx=dayAfter(d.endDate),base='(이 기기의 오늘 '+fmtDate(t0)+' 기준)';   // 실제 시작·끝 날짜와 오늘로 계산
+      if(t0<d.startDate)kv('시작까지',spanText(monthsBetween(t0,d.startDate))+' 남음 '+base);
+      else if(t0>=endEx)kv('끝난 지',spanText(monthsBetween(endEx,t0))+' 지남 '+base);
+      else kv('지금 위치','시작 후 '+spanText(monthsBetween(d.startDate,t0))+' 경과 · '+(d.clipped?'조회 가능 끝(':'끝(')+fmtDate(d.endDate)+')까지 '+spanText(monthsBetween(t0,endEx))+' 남음 '+base)}
     if(d.clipped)kv('원래 기간','시작 후 10년('+fmtDate(d.theoEndDate)+'까지)이지만 조회는 '+m.limitYear+'년까지입니다.');
     if(d.group)kv('천간의 역할',GROUP_PLAIN[d.group]||d.group);
     const nx=m.list.find(x=>x.order===d.order+1);if(nx)kv('다음 교체',fmtD(nx.start)+' → '+nx.name);else kv('다음 교체',d.clipped?'조회 범위 밖입니다.':'이후는 계산하지 않습니다.');
@@ -511,11 +529,12 @@ function build(a){
     if(pv){const a=E('a','‹ '+pv.name,'dbtn alt');a.href='#/daeun/'+pv.order;nav.append(a)}else if(m.pre){const a=E('a','‹ 소운 전','dbtn alt');a.href='#/daeun/0';nav.append(a)}
     if(cur&&cur.order!==d.order){const a=E('a','현재 시기로','dbtn alt');a.href='#/daeun/'+cur.order;nav.append(a)}
     if(nx){const a=E('a',nx.name+' ›','dbtn alt');a.href='#/daeun/'+nx.order;nav.append(a)}
-    box.append(nav);return box}
+    box.append(nav);box.append(basisLink());return box}
+  function basisLink(){const a=E('a',null,'life-link');a.href=hashOf('basis',S.year);a.append(E('span','계산 상태와 해석의 한계 보기'),E('span','›'));A(a.lastChild,{'aria-hidden':'true'});return a}
 
   /* 화면 상태를 DOM·URL 에 반영: 화면 이동 링크, 맥락 줄, 올해로 버튼, 근거 열림. 사용자가 화면·연도를 바꾸면 기록을 남기고(뒤로 가기), 분야만 바꾸면 기록을 덮어쓴다 */
   function applyView(o){
-    root.dataset.view=S.view;const y=S.year,ty=thisYear();
+    root.dataset.view=S.view;document.body.dataset.dashView=S.view;const y=S.year,ty=thisYear();
     root.querySelectorAll('.dash-views a').forEach(a=>{const v=a.dataset.view;a.href=hashOf(v,y,S.domain,null);const on=v===S.view||(v==='life'&&S.view==='daeun');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     const oy=root.querySelector('#dash-open-year');if(oy)oy.href=hashOf('year',y,S.domain,null);
     const ob=root.querySelector('#dash-open-basis');if(ob)ob.href=hashOf('basis',y);
@@ -536,7 +555,7 @@ function build(a){
     if(S.view==='life'||S.view==='daeun'||(S.view==='year'&&S.order!==null&&S.order!==undefined))ensureLife();
     fillLife();
     if(!o.fromRoute){const h=hashOf(S.view,y,S.domain,S.order);if(location.hash!==h){try{(o.push?history.pushState:history.replaceState).call(history,null,'',h)}catch(e){}}}
-    if(o.focus){const t=S.view==='basis'?root.querySelector('#dash-evidence>summary'):((S.view==='life'||S.view==='daeun')?root.querySelector('.dash-life [data-h1]'):root.querySelector('.concl-text'));if(t){if(t.tabIndex<0)t.tabIndex=-1;t.focus({preventScroll:false})}}
+    if(o.focus){const t=S.view==='basis'?root.querySelector('.basis-h1'):((S.view==='life'||S.view==='daeun')?root.querySelector('.dash-life [data-h1]'):root.querySelector('.concl-text'));if(t){if(t.tabIndex<0)t.tabIndex=-1;t.focus({preventScroll:false})}}
   }
   /* 다른 해로: 지금 분석 범위 안이면 바로, 범위 밖이면 그 해를 다시 분석한다 */
   function goTo(r){
@@ -564,7 +583,7 @@ function build(a){
     const cx=document.getElementById('ctxline');if(cx)cx.textContent='지금 보고 있는 것: '+(S.year?S.year+'년 · ':'')+(it?it.span+' ('+it.term+' 구간) · ':'')+nm;
     if(typeof window.MingliChips==='function')window.MingliChips(a,window.MingliSel);
   }
-  root.append(controlBar(vm),viewNav(),ctxBar(),hero(vm),homeLinks(),changes(vm),domains(vm,S,sel),flow(vm,S,sel),evidence(vm),lifeSection());
+  root.append(controlBar(vm),viewNav(),ctxBar(),hero(vm),homeLinks(),changes(vm),domains(vm,S,sel),flow(vm,S,sel),basisHead(),evidence(vm),lifeSection());
   sel({});
   return root}
 

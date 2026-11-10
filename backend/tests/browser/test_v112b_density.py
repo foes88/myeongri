@@ -111,8 +111,8 @@ def test_question_is_reachable_from_the_first_screen_and_sits_before_save_and_st
     btn = p.locator(".hero-ask")
     bb = btn.bounding_box()
     assert btn.is_visible() and 0 <= bb["y"] and bb["y"] + bb["height"] <= vh and bb["height"] >= 44                         # 첫 화면에 보이고 터치 영역 충분
-    order = p.evaluate("['#session','#acct','#status'].map(s=>document.querySelector(s).getBoundingClientRect().top+scrollY)")
-    assert order == sorted(order)                                                                                           # 질문 → 저장 → 계산 상태(한 줄 요약)
+    order = p.evaluate("['#session','#status','#acct'].map(s=>document.querySelector(s).getBoundingClientRect().top+scrollY)")
+    assert order == sorted(order)                                                                                           # v12: 질문 → 계산 상태(한 줄 요약) → 저장(로그인, 접힘)
     btn.click()
     p.wait_for_function("document.activeElement && document.activeElement.id==='q2'", timeout=3000)                          # 눌러서 질문창으로 이동·입력 가능
     p.wait_for_function("(()=>{const r=document.getElementById('q2').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()", timeout=5000)   # 부드럽게 이동한 뒤 질문창이 화면 안에 온다

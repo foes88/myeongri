@@ -211,7 +211,7 @@ def test_basis_view_opens_the_evidence_and_keyboard_enter_on_links_moves_focus(b
     p.wait_for_function("document.getElementById('dash').dataset.view==='basis'")
     assert h(p) == "#/basis/2027" and p.evaluate("document.getElementById('dash-evidence').open") and p.is_visible("#dash-evidence")
     assert not p.is_visible("#dash .dash-domains")
-    assert p.evaluate("document.activeElement.tagName") == "SUMMARY"              # 화면을 옮기면 그 화면의 첫 제목으로 포커스
+    assert p.evaluate("document.activeElement.classList.contains('basis-h1')")    # 화면을 옮기면 그 화면의 보이는 1수준 제목으로 포커스
     p.go_back()
     p.wait_for_function("document.getElementById('dash').dataset.view==='home'")
     p.locator("#dash-open-year").focus()

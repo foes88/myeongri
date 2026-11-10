@@ -154,6 +154,7 @@ def test_place_list_has_cities_and_custom_longitude(browser, one):
 
 
 def _login_ui(p, email, pw="correct-horse-9", register=False):
+    p.evaluate("(()=>{const d=document.querySelector('#acct-out details');if(d)d.open=true})()")   # v12: 로그인 입력은 접혀 있다 → 펼친다
     p.fill("#acct-mail", email)
     p.fill("#acct-pw", pw)
     p.click("#acct-reg" if register else "#acct-login")
@@ -208,6 +209,7 @@ def test_member_flow_save_reopen_follow_up_export_isolation_and_delete(browser, 
     p.fill("#delpw", "correct-horse-9")
     p.click("#delacct")
     p.wait_for_selector("#acct-out:not([hidden])")
+    p.evaluate("(()=>{const d=document.querySelector('#acct-out details');if(d)d.open=true})()")   # v12: 로그인 입력은 접혀 있다 → 펼친다
     p.fill("#acct-mail", "ui-user@example.com")
     p.fill("#acct-pw", "correct-horse-9")
     p.click("#acct-login")
@@ -218,6 +220,7 @@ def test_member_flow_save_reopen_follow_up_export_isolation_and_delete(browser, 
 
 def test_member_panel_errors_are_shown_and_anonymous_oneshot_unchanged(browser, one):
     ctx, p, reqs, console = open_page(browser, one)
+    p.evaluate("(()=>{const d=document.querySelector('#acct-out details');if(d)d.open=true})()")   # v12: 접힌 로그인 입력을 펼친다
     p.fill("#acct-mail", "nobody@example.com")
     p.fill("#acct-pw", "wrong-pass-123")
     p.click("#acct-login")
@@ -364,6 +367,7 @@ def test_mvp_loading_animation_shows_while_analysis_runs_and_respects_reduced_mo
 def test_fast_responses_do_not_flash_the_progress_bar(browser, one):
     ctx, p, reqs, console = open_page(browser, one)
     p.evaluate("window.__shown=0;new MutationObserver(()=>{if(!document.getElementById('progress').hidden)window.__shown++}).observe(document.getElementById('progress'),{attributes:true})")
+    p.evaluate("(()=>{const d=document.querySelector('#acct-out details');if(d)d.open=true})()")   # v12: 접힌 로그인 입력을 펼친다
     p.fill("#acct-mail", "x@example.com")
     p.fill("#acct-pw", "wrong-pass-123")
     p.click("#acct-login")  # 빠르게 끝나는 호출

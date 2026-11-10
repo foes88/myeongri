@@ -156,7 +156,7 @@ renderReport=function(a,pre,reopened){
   d.append(el('p','태어난 해·달·날·시각을 각각 한자 두 글자(위=하늘 기운, 아래=땅 기운)로 적은 것입니다. ‘나의 중심’은 태어난 날의 위 글자로, 풀이에서 나를 대표하는 글자로 삼습니다. 아래 풀이의 바탕이 되는 계산 결과입니다.','small muted'));st.append(d);
   const ses=$('session');if(ses)ses.after(st);else out.after(st);   // 질문 입력 바로 아래로: 질문창이 먼저 눈에 띈다
   window.MingliChips=function(aa,sel){chipsFor(aa,sel)};
-  if(!window.MingliSel)chipsFor(a);
+  chipsFor(a,window.MingliSel);   // 처음 그릴 때도 추천 질문이 비지 않게(대시보드가 먼저 선택 상태를 만들어 두므로)
   const old=$('keypoints');if(old)old.remove();
 };
 renderRecord=function(a,question){

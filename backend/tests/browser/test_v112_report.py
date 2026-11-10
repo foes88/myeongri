@@ -106,7 +106,8 @@ def test_save_area_states_that_login_is_required_and_follow_up_explains_its_cont
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
     settle(p)
-    assert "저장하려면 로그인이 필요합니다" in p.inner_text("#acct")
+    assert "로그인이 필요합니다" in p.inner_text("#acct")                                                                    # v12: 로그인 입력은 접히고, 접힌 요약에 로그인이 필요함이 보인다
+    assert not p.evaluate("document.querySelector('#acct-out details').open") and "저장하려면 로그인이 필요합니다" in p.evaluate("document.getElementById('acct').textContent")
     assert "지금 보고 있는 연도·월·분야 기준으로 답하며" in p.inner_text("#session")
     assert "질문에 적은 연도·월이 우선합니다" in p.inner_text("#session")
     ctx.close()
