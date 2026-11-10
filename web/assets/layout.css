@@ -167,9 +167,14 @@ details.acct-fold>summary::before{content:"▸";font-size:.875rem}details.acct-f
 /* 시기·대운 화면: 연도 이동(이전 해·올해로·다음 해)과 연도용 추천 질문은 이 화면의 일이 아니므로 숨긴다 */
 body[data-dash-view="life"] .dash-nav,body[data-dash-view="daeun"] .dash-nav{display:none}
 body[data-dash-view="life"] .dash-bar::after,body[data-dash-view="daeun"] .dash-bar::after{display:none !important}
-body[data-dash-view="life"] #chips,body[data-dash-view="daeun"] #chips,body[data-dash-view="life"] #ctxline,body[data-dash-view="daeun"] #ctxline{display:none}
+/* 상담 입력(후속 질문·사건 기록·재분석)은 선택한 연도·분야를 기준으로 답하므로, 연도를 보지 않는 시기·대운 화면에서는 폼 전체를 숨긴다(대운 전체에 대한 답으로 오해하지 않게) */
+body[data-dash-view="life"] #session,body[data-dash-view="daeun"] #session{display:none}
 @media (max-width:999px){body[data-dash-view="life"].has-dash main,body[data-dash-view="daeun"].has-dash main{padding-bottom:40px}}
 .life-link{display:flex;justify-content:space-between;align-items:center;min-height:52px;margin:1.2rem 0 0;padding:0 4px;border-top:1px solid var(--v12-line);border-bottom:1px solid var(--v12-line);text-decoration:none;color:var(--v12-accent);font-weight:500}
 .life-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .life-tag{display:inline-flex;align-items:center;font-size:.875rem;font-weight:700;border:1.5px solid currentColor;border-radius:99px;padding:0 10px;line-height:22px;white-space:nowrap}
 .life-tag.turn{color:var(--v12-now)}.life-tag.done{color:var(--v12-accent)}.life-tag.go{color:var(--v12-mute-strong);font-weight:500}.life-tag.none{color:var(--v12-mute-strong);font-weight:500;border-style:dashed}
+
+/* 입력 화면: 분야 체크박스 label 을 탭 대상으로(44px), 안내 접힘 요약도 44px */
+.checks label{min-height:var(--v12-touch)}
+details.inote>summary,#intronote summary,#staticbanner summary{display:inline-flex;align-items:center;min-height:var(--v12-touch);min-width:var(--v12-touch)}

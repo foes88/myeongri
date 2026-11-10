@@ -18,6 +18,11 @@ pytestmark = pytest.mark.browser
 VIEWS = ["#/home/2027", "#/life", "#/daeun/4", "#/daeun/2", "#/daeun/0", "#/year/2027", "#/basis/2027"]
 
 
+def settle(p, timeout=8000):
+    """등장 애니메이션이 끝난 뒤 잰다(진행 중에는 투명도가 곱해져 대비가 일시적으로 낮게 나온다)."""
+    p.wait_for_function("document.getAnimations().filter(a=>a.playState==='running' && a.effect && a.effect.getTiming().iterations!==Infinity).length===0", timeout=timeout)
+
+
 def show(p, v):
     if v.startswith("#/life") or v.startswith("#/daeun"):
         goto(p, v, "life" if v == "#/life" else "daeun")
@@ -42,18 +47,42 @@ def span_text(m):
 
 # ------------------------------------------------------------------ 실제 측정
 def test_the_probe_catches_real_violations(browser, one):
-    """대조군: 측정 도구가 실제 위반(작은 버튼·작은 글자·낮은 대비·건너뛴 제목·가려진 버튼)을 잡는지 확인한다(안 잡으면 '위반 없음'이 무의미)."""
+    """대조군: 측정 도구가 실제 위반을 잡는지 확인한다(안 잡으면 '위반 0건'이 무의미). 검토에서 놓쳤던 네 조건과 가상 요소 글자를 포함한다."""
     ctx, p, reqs, console = open_page(browser, one, "1440")
-    p.evaluate("""()=>{const d=document.createElement('div');d.id='canary';d.style.cssText='position:fixed;left:20px;top:20px;z-index:9999;background:#ddd6c8;padding:4px';
-      d.innerHTML='<button id=cb style="width:30px;height:20px">x</button><p id=cs style="font-size:10px;color:#9a9a9a;margin:0">작은 글자</p><h4>건너뜀</h4>';document.body.append(d);
-      const o=document.createElement('button');o.id='cover';o.textContent='가려짐';o.style.cssText='position:absolute;left:200px;top:200px;width:120px;height:50px';document.body.append(o);
-      const c=document.createElement('div');c.style.cssText='position:absolute;left:190px;top:190px;width:140px;height:70px;z-index:99999;background:#fff';document.body.append(c)}""")
+    p.evaluate("""()=>{
+      const add = (html) => { const d = document.createElement('div'); d.innerHTML = html; document.body.append(d.firstElementChild); };
+      // 기본: 작은 버튼, 작은 글자, 낮은 대비
+      add('<div id=canary style="position:absolute;left:20px;top:1500px;background:#ddd6c8;padding:4px"><button id=cb style="width:30px;height:20px">x</button><p id=cs style="font-size:10px;color:#9a9a9a;margin:0">작은 글자</p></div>');
+      // ① 고정 덮개가 고정 버튼을 완전히 가림
+      add('<button id=fixbtn style="position:fixed;left:40%;top:40%;width:120px;height:60px">고정 버튼</button>');
+      add('<div id=fixcover style="position:fixed;left:39%;top:39%;width:300px;height:200px;z-index:99999;background:#fff"></div>');
+      // ② 흰 배경 위 흰색 SVG 글자 / ③ 검은 글자 불투명도 10%
+      add('<div id=svgbox style="position:absolute;left:20px;top:1600px;background:#fff"><svg width=200 height=40><text id=svgt x=5 y=25 fill="#ffffff" style="font-size:16px">흰 글자 SVG</text></svg></div>');
+      add('<p id=faint style="position:absolute;left:20px;top:1650px;margin:0;background:#fff;color:#000;opacity:.1;font-size:16px">옅은 글자 열 개 이상</p>');
+      // ④ 작은 입력과 작은 label 을 멀리 떨어뜨려 배치(바깥 사각형으로는 102px 가 넘어 통과해 버리던 경우)
+      add('<div id=far style="position:absolute;left:20px;top:1700px;width:200px;height:110px"><input id=tinyin style="position:absolute;left:0;top:0;width:60px;height:26px;min-height:0;padding:0;box-sizing:border-box"><label id=tinylab for=tinyin style="position:absolute;left:0;top:90px;font-size:14px;height:20px">이름</label></div>');
+      add('<div id=chk style="position:absolute;left:20px;top:1830px"><label id=chklab style="display:inline-block;min-height:0;padding:0;line-height:16px"><input id=chkin type=checkbox style="width:16px;height:16px;min-height:0;margin:0">동의</label></div>');
+      // 가상 요소 글자 10px
+      const st = document.createElement('style'); st.textContent = '#pseudo::after{content:"가상글자";font-size:10px;color:#222}'; document.head.append(st);
+      add('<p id=pseudo style="position:absolute;left:20px;top:1880px;margin:0;font-size:16px">본문</p>');
+      // 보조: 건너뛴 제목, 일반 요소 덮개
+      add('<h4 id=h4x style="position:absolute;left:300px;top:1500px">건너뜀</h4>');
+      add('<button id=cover style="position:absolute;left:600px;top:1500px;width:120px;height:50px">가려짐</button>');
+      add('<div style="position:absolute;left:590px;top:1490px;width:140px;height:70px;z-index:99999;background:#fff"></div>');
+    }""")
     r = probe(p)
-    assert any("cb" in t[0] or t[1] == "x" for t in r["touch"])
-    assert any(t[1].startswith("작은 글자") and t[2] < 14 for t in r["small"])
-    assert any(t[1].startswith("작은 글자") and t[2] < 4.5 for t in r["contrast"])
-    assert any("cover" in c[0] for c in r["covered"])
-    assert heading_problems([[4, "건너뜀"]])
+    names = lambda k: [str(x[0]) + "|" + str(x[1]) for x in r[k]]
+    assert any(t[1] == "x" for t in r["touch"])                                                  # 작은 버튼
+    assert any(t[1].startswith("작은 글자") and t[2] < 14 for t in r["small"])                    # 작은 글자
+    assert any(t[1].startswith("작은 글자") and t[2] < 4.5 for t in r["contrast"])                # 낮은 대비
+    assert any("fixbtn" in c[0] for c in r["covered"]), r["covered"]                              # ① 고정 덮개가 고정 버튼을 가림
+    assert any("cover" in c[0] and "fixbtn" not in c[0] for c in r["covered"])                    # 일반 덮개
+    assert any(t[1].startswith("흰 글자") and t[2] < 4.5 for t in r["contrast"]), r["contrast"]    # ② 흰 SVG 글자(21:1 로 잘못 계산하던 것)
+    assert any(t[1].startswith("옅은 글자") and t[2] < 4.5 for t in r["contrast"]), r["contrast"]  # ③ 불투명도 10%
+    assert any("tinyin" in t[0] for t in r["touch"]), r["touch"]                                  # ④ 작은 입력(label 과 떨어져 있어도 입력 자신이 작다)
+    assert any("chkin" in t[0] or "동의" in t[1] for t in r["touch"]), r["touch"]                  # 작은 체크박스 label
+    assert any(t[1].startswith("가상글자") and t[2] < 14 for t in r["small"]), r["small"]          # 가상 요소 글자
+    assert any("h4x" in x or "건너뜀" in x for x in [t[1] for t in r["headings"]] + [h[1] for h in r["headings"]]) or heading_problems([[4, "건너뜀"]])
     ctx.close()
 
 
@@ -70,6 +99,7 @@ def test_every_screen_meets_touch_text_size_contrast_and_heading_rules_as_measur
         for opened in (False, True):                                  # 접힘 안의 내용도(열어서) 측정
             p.evaluate(f"document.querySelectorAll('details').forEach(d=>d.open={str(opened).lower()})")
             p.wait_for_timeout(250)
+            settle(p)
             r = probe(p)
             tag = f"{v}@{w}{'(열림)' if opened else ''}"
             for k in ("touch", "covered", "label", "small", "contrast"):
@@ -126,7 +156,7 @@ def test_login_is_folded_and_calc_status_and_limits_stay_easy_to_find(browser, o
     # 해석의 한계: 시기·대운 화면에서도 한 번에 찾을 수 있다
     for hash_ in ("#/life", "#/daeun/4"):
         show(p, hash_)
-        link = p.locator(".dash-life a.life-link:visible")
+        link = p.locator(".dash-life a.life-link:visible", has_text="계산 상태와 해석의 한계")
         assert link.count() == 1 and "계산 상태와 해석의 한계" in link.inner_text()
         assert link.evaluate("e=>e.getBoundingClientRect().height") >= 44
         link.click()
@@ -215,4 +245,109 @@ def test_keyboard_reaches_the_life_screen_and_every_focus_is_visible(browser, on
         seen.append(info["text"])
     assert any("갑술 대운" in t for t in seen) or any(t.startswith("시기") for t in seen)         # 시기 화면의 연표·탭까지 키보드로 닿는다
     assert "다음 해" not in seen and "이전 해" not in seen                                          # 숨긴 연도 이동은 탭 정지점이 아니다
+    ctx.close()
+
+
+# ------------------------------------------------------------------ 입력 화면(분석 전) 측정
+@pytest.mark.parametrize("size", [(1440, 900), (360, 800)])
+def test_input_screen_meets_the_same_measured_rules(browser, one, size):
+    w, hh = size
+    ctx = browser.new_context(viewport={"width": w, "height": hh})
+    p = ctx.new_page()
+    p.goto(one["base"] + "/consult.html")
+    p.wait_for_selector("#date")
+    settle(p)                                                                                    # 입력 화면의 등장 애니메이션(투명도)이 끝난 뒤 잰다
+    problems = []
+    for opened in (False, True):
+        p.evaluate(f"document.querySelectorAll('details').forEach(d=>d.open={str(opened).lower()})")
+        p.wait_for_timeout(300)
+        r = probe(p)
+        for k in ("touch", "covered", "label", "small", "contrast"):
+            problems += [(k, opened, it) for it in r[k]]
+        problems += [("headings", opened, x) for x in heading_problems(r["headings"])]
+        assert not r["overflow"]
+    assert problems == [], problems[:8]
+    ctx.close()
+
+
+# ------------------------------------------------------------------ 시기 화면의 포커스: 데이터가 늦게 와도 이어진다
+def delay_periods(p, ms=1200):
+    p.evaluate(f"(()=>{{const o=window.MingliCall;window.MingliCall=(a,b)=>String(a).includes('/analysis/periods')?new Promise(r=>setTimeout(()=>r(o(a,b)),{ms})):o(a,b)}})()")
+
+
+FOCUS = "(()=>{const a=document.activeElement;return a?{h1:a.hasAttribute('data-h1'),inLife:!!a.closest('.dash-life'),tag:a.tagName,id:a.id,text:(a.textContent||'').trim().slice(0,14)}:null})()"
+
+
+@pytest.mark.parametrize("size", [(1440, 900), (360, 800)])
+@pytest.mark.parametrize("target", ["tab", "daeun"])
+def test_focus_follows_the_heading_when_period_data_arrives_late(browser, one, size, target):
+    w, hh = size
+    ctx = browser.new_context(viewport={"width": w, "height": hh})
+    p = ctx.new_page()
+    p.goto(one["base"] + "/consult.html")
+    run(p, "year", "2027")
+    delay_periods(p)
+    if target == "tab":
+        p.click("#dash .dash-views a[data-view=life]")
+    else:
+        p.evaluate("location.hash='#/daeun/4'")
+    p.wait_for_function("document.activeElement && document.activeElement.hasAttribute('data-h1') && !!document.activeElement.closest('.dash-life')", timeout=10000)   # 먼저 로딩 제목에 포커스
+    assert "시기(대운)" in p.evaluate(FOCUS)["text"] or "시기" in p.evaluate(FOCUS)["text"]
+    p.wait_for_selector(".dash-life .life-facts" if target == "daeun" else ".dash-life .life-aside .v12-list", timeout=60000)   # 데이터 도착 → 화면 다시 그림(모바일 대운 상세는 연표가 숨겨짐)
+    f = p.evaluate(FOCUS)
+    assert f and f["h1"] and f["inLife"], f                                                       # BODY 로 빠지지 않고 새 제목에 있다
+    want = "시기 탐색" if target == "tab" else "갑술 대운"
+    assert want in f["text"] or want in p.inner_text(".dash-life h1"), f
+    ctx.close()
+
+
+def test_focus_is_not_stolen_if_the_user_moved_on_while_waiting(browser, one):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    p = ctx.new_page()
+    p.goto(one["base"] + "/consult.html")
+    run(p, "year", "2027")
+    delay_periods(p, 1500)
+    p.click("#dash .dash-views a[data-view=life]")
+    p.wait_for_function("(document.getElementById('dash')||{dataset:{}}).dataset.view==='life'")
+    p.click("#dash .dash-views a[data-view=home]")                                               # 기다리는 동안 홈으로 이동
+    p.wait_for_function("(document.getElementById('dash')||{dataset:{}}).dataset.view==='home'")
+    assert p.evaluate("document.activeElement.id") == "h-concl"                                  # 홈의 제목으로 포커스
+    p.wait_for_timeout(2200)                                                                      # 데이터가 도착한 뒤에도
+    assert p.evaluate("document.activeElement.id") == "h-concl" and view(p) == "home"             # 포커스를 빼앗지 않는다
+    # 다른 컨트롤에 포커스를 둔 채 기다린 경우도 마찬가지
+    p.click("#dash .dash-views a[data-view=life]")
+    p.wait_for_function("document.activeElement && document.activeElement.hasAttribute('data-h1')")
+    p.evaluate("document.getElementById('dash-edit').focus()")
+    p.wait_for_selector(".dash-life .v12-list", timeout=60000)
+    assert p.evaluate("document.activeElement.id") == "dash-edit"
+    ctx.close()
+
+
+# ------------------------------------------------------------------ 상담 입력은 연도를 보지 않는 화면에서 숨긴다
+@pytest.mark.parametrize("hash_", ["#/life", "#/daeun/4"])
+def test_consult_form_is_hidden_on_period_screens_and_asks_use_the_visible_year(browser, one, hash_):
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    p = ctx.new_page()
+    asks = []
+    p.on("request", lambda r: asks.append(json.loads(r.post_data)) if "/oneshot/ask" in r.url and r.post_data else None)
+    p.goto(one["base"] + "/consult.html")
+    run(p, "r5", "2027")
+    show(p, hash_)
+    for sel in ("#session", "#q2", "#askb", "#evb", "#reb", "#chips", "#ctxline"):
+        assert not p.is_visible(sel), sel                                                         # 폼 전체가 보이지 않는다(탭으로도 닿지 않는다)
+    link = p.locator(".dash-life a.life-link", has_text="질문은 연도를 골라")
+    assert link.count() == 1 and link.evaluate("e=>e.getBoundingClientRect().height") >= 44       # 어디서 질문하는지 안내
+    if hash_ == "#/daeun/4":
+        p.click(".dash-life .life-detail .v12-row >> text=2029")                                  # 연도를 골라 들어가면
+        p.wait_for_function("(document.getElementById('h-concl')||{}).textContent==='2029년의 흐름'", timeout=60000)
+    else:
+        link.click()
+        p.wait_for_function("(document.getElementById('dash')||{dataset:{}}).dataset.view==='year'")
+    assert p.is_visible("#session") and p.is_visible("#q2")                                      # 질문 입력이 다시 보이고
+    year = int(re.search(r"(\d{4})년", p.inner_text("#h-concl")).group(1))
+    assert str(year) in p.inner_text("#ctxline")                                                  # 기준 연도가 맥락 줄에 적혀 있고
+    p.fill("#q2", "이 해에 무엇을 생각해 보면 좋을까요?")
+    p.click("#askb")
+    p.wait_for_function("document.querySelectorAll('#out .record').length>=1", timeout=60000)
+    assert asks and asks[-1].get("focus_year") == year, asks                                      # 요청의 기준 연도 = 화면의 연도
     ctx.close()

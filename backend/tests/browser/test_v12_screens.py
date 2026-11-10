@@ -217,7 +217,7 @@ def test_basis_view_opens_the_evidence_and_keyboard_enter_on_links_moves_focus(b
     p.locator("#dash-open-year").focus()
     p.keyboard.press("Enter")
     p.wait_for_function("document.getElementById('dash').dataset.view==='year'")
-    assert p.evaluate("document.activeElement.classList.contains('concl-text')")
+    assert p.evaluate("document.activeElement.id==='h-concl'")                      # 연도 풀이: 화면의 1수준 제목으로 포커스
     ctx.close()
 
 

@@ -192,7 +192,7 @@ function wheel(shape,cl){
   pos.forEach((p,i)=>{const q=pos[(i+1)%5],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
     svg.append(mk('line',{class:'wline',x1:p.x+ux*(p.r+3),y1:p.y+uy*(p.r+3),x2:q.x-ux*(q.r+6),y2:q.y-uy*(q.r+6),pathLength:'1','marker-end':'url(#wa)'}))});
   pos.forEach(p=>{const g=mk('g',{class:'wnode'}),ci=mk('circle',{cx:p.x,cy:p.y,r:p.r,class:cl[p.n]+' wc'+(p.c?'':' zero')});
-    const t1=mk('text',{x:p.x,y:p.y+1,class:'wnum'+(p.c?'':' z'),'text-anchor':'middle','dominant-baseline':'middle'});t1.textContent=String(p.c);
+    const t1=mk('text',{x:p.x,y:p.y+1,class:'wnum wn-'+cl[p.n].slice(2)+(p.c?'':' z'),'text-anchor':'middle','dominant-baseline':'middle'});t1.textContent=String(p.c);
     const k=(R+p.r+26)/R,lx=C+(p.x-C)*k,ly=C+(p.y-C)*k;
     const t2=mk('text',{x:lx,y:ly,class:'wname','text-anchor':'middle','dominant-baseline':'middle'});t2.textContent=p.n;g.append(ci,t1,t2);svg.append(g)});
   const w=E('div',null,'wheel-wrap');w.append(svg,E('p','원 크기는 모두 같습니다. 숫자는 글자 수이며, 화살표는 기운이 이어지는 순서입니다.','small muted wheel-note'));return w}
@@ -447,7 +447,13 @@ function build(a){
   const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const inPeriod=(d,iso)=>iso>=d.start&&iso<=d.end;
   function periodAges(d){const b=birthDate();if(!b)return '';const a=ageAt(b,d.startDate);if(a<0)return '';if(d.clipped)return a+'~'+ageAt(b,d.limitDate)+'세';return a+'~'+(a+9)+'세'}
+  /* 시기 데이터가 늦게 도착해 화면을 다시 그릴 때: 포커스가 (로딩) 제목에 있었다면 새 제목으로 이어 준다. 그 사이 사용자가 다른 곳으로 옮겼다면 빼앗지 않는다 */
   function fillLife(){
+    const sec=root.querySelector('.dash-life');if(!sec)return;
+    const ae=document.activeElement,keep=!!(ae&&sec.contains(ae)&&ae.hasAttribute('data-h1')&&(S.view==='life'||S.view==='daeun'));
+    fillLifeInner();
+    if(keep){const nh=sec.querySelector('[data-h1]');if(nh){if(nh.tabIndex<0)nh.tabIndex=-1;nh.focus({preventScroll:true})}}}
+  function fillLifeInner(){
     const sec=root.querySelector('.dash-life');if(!sec)return;
     if(S.view!=='life'&&S.view!=='daeun'){sec.textContent='';return}
     sec.textContent='';
@@ -467,7 +473,7 @@ function build(a){
       const range=fmtDate(d.startDate)+' ~ '+(d.clipped?'조회 가능 '+fmtD(m.limitDate):fmtDate(d.endDate));
       ul.append(row('#/daeun/'+d.order,isNow?'now':'',ag||fmtDate(d.startDate).slice(0,7),d.name,range,'',d.name+', '+(ag?ag+', ':'')+range+(isNow?', 현재 시기':''),selOrder===d.order&&(S.view==='daeun'||S.view==='life')))});
     const edge=E('li',null,'v12-edge');edge.textContent='조회 가능 범위는 '+m.limitYear+'년('+fmtD(m.limitDate)+')까지입니다. 그 이후는 계산하지 않습니다.';ul.append(edge);
-    aside.append(E('div','인생 전체','life-aside-h'),ul);if(S.view==='life')aside.append(basisLink());   // 모바일 시기 화면은 연표만 보이므로 근거 링크도 연표 쪽에
+    aside.append(E('div','인생 전체','life-aside-h'),ul);if(S.view==='life'){aside.append(askLink(),basisLink())}   // 모바일 시기 화면은 연표만 보이므로 근거 링크도 연표 쪽에
     const wrap=E('div',null,'v12-two life-two');wrap.append(aside);
     /* 상세 */
     const det=E('div',null,'life-detail v12-read');
@@ -529,7 +535,8 @@ function build(a){
     if(pv){const a=E('a','‹ '+pv.name,'dbtn alt');a.href='#/daeun/'+pv.order;nav.append(a)}else if(m.pre){const a=E('a','‹ 소운 전','dbtn alt');a.href='#/daeun/0';nav.append(a)}
     if(cur&&cur.order!==d.order){const a=E('a','현재 시기로','dbtn alt');a.href='#/daeun/'+cur.order;nav.append(a)}
     if(nx){const a=E('a',nx.name+' ›','dbtn alt');a.href='#/daeun/'+nx.order;nav.append(a)}
-    box.append(nav);box.append(basisLink());return box}
+    box.append(nav);box.append(askLink(),basisLink());return box}
+  function askLink(){const a=E('a',null,'life-link');a.href=hashOf('year',S.year,S.domain,null);a.append(E('span','질문은 연도를 골라 연도 풀이에서 할 수 있습니다'),E('span','›'));A(a.lastChild,{'aria-hidden':'true'});return a}
   function basisLink(){const a=E('a',null,'life-link');a.href=hashOf('basis',S.year);a.append(E('span','계산 상태와 해석의 한계 보기'),E('span','›'));A(a.lastChild,{'aria-hidden':'true'});return a}
 
   /* 화면 상태를 DOM·URL 에 반영: 화면 이동 링크, 맥락 줄, 올해로 버튼, 근거 열림. 사용자가 화면·연도를 바꾸면 기록을 남기고(뒤로 가기), 분야만 바꾸면 기록을 덮어쓴다 */
@@ -555,7 +562,7 @@ function build(a){
     if(S.view==='life'||S.view==='daeun'||(S.view==='year'&&S.order!==null&&S.order!==undefined))ensureLife();
     fillLife();
     if(!o.fromRoute){const h=hashOf(S.view,y,S.domain,S.order);if(location.hash!==h){try{(o.push?history.pushState:history.replaceState).call(history,null,'',h)}catch(e){}}}
-    if(o.focus){const t=S.view==='basis'?root.querySelector('.basis-h1'):((S.view==='life'||S.view==='daeun')?root.querySelector('.dash-life [data-h1]'):root.querySelector('.concl-text'));if(t){if(t.tabIndex<0)t.tabIndex=-1;t.focus({preventScroll:false})}}
+    if(o.focus){const t=S.view==='basis'?root.querySelector('.basis-h1'):((S.view==='life'||S.view==='daeun')?root.querySelector('.dash-life [data-h1]'):root.querySelector('#h-concl'));if(t){if(t.tabIndex<0)t.tabIndex=-1;t.focus({preventScroll:false})}}   // 홈·연도 풀이: 화면의 1수준 제목으로
   }
   /* 다른 해로: 지금 분석 범위 안이면 바로, 범위 밖이면 그 해를 다시 분석한다 */
   function goTo(r){

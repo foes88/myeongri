@@ -420,7 +420,7 @@ body.has-dash #report>.doc.cover,body.has-dash #report .cover{border:0;box-shado
 /* v10.1 QA 보정 */
 @media (min-width:1600px){:root{--col:1520px}}
 .ebars{max-width:440px}
-.tl-line.same{color:var(--ink2);font-style:normal;opacity:.85}
+.tl-line.same{color:var(--ink2);font-style:normal}   /* 불투명도로 흐리게 하면 대비가 3.9:1 로 떨어진다 → 색은 그대로 */
 @media (min-width:960px){
   .dash-grid{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}
   .dash-me{border-right:1px solid var(--rule);padding-right:clamp(20px,3vw,48px);border-bottom:0;padding-bottom:0;margin-bottom:0}
@@ -476,7 +476,7 @@ body.has-dash #report>.doc.cover,body.has-dash #report .cover{border:0;box-shado
 .tl-node[aria-pressed="true"]{box-shadow:0 10px 22px -12px color-mix(in srgb,var(--brand-primary) 75%,transparent)}
 .cell:hover{box-shadow:0 0 0 2px var(--seal-soft),0 4px 10px -6px color-mix(in srgb,var(--text-primary) 40%,transparent)}
 @media (prefers-reduced-motion:reduce){.tl-node:hover{transform:none}}
-.wc.e-wood{fill:#6a9a5b}.wc.e-fire{fill:#c4553b}.wc.e-earth{fill:#c9a24d}.wc.e-metal{fill:#8e969f}.wc.e-water{fill:#3f6fa0}
+.wc.e-wood{fill:#6a9a5b}.wc.e-fire{fill:#b94c33}.wc.e-earth{fill:#c9a24d}.wc.e-metal{fill:#8e969f}.wc.e-water{fill:#3f6fa0}
 .wname{paint-order:stroke;stroke:var(--paper);stroke-width:3px}
 
 /* ===== v10.2 마감: 순환도 원은 모두 같은 크기(강약 아님), 선택 노드는 호버 없이도 글자+테두리로 구분 ===== */
@@ -536,6 +536,8 @@ body.has-dash #report>.doc.cover,body.has-dash #report .cover{border:0;box-shado
 .one-year .timeline{grid-template-columns:minmax(150px,300px)}
 .one-year .dgrid-wrap .tw,.one-year .dgrid{max-width:560px}
 .wnum.z{fill:var(--ink2);stroke:none}
+/* 원 안의 숫자: 연한 원(나무·흙·쇠)에는 먹색, 진한 원(불·물)에는 흰색 — 각각 4.5:1 이상 */
+.wnum.wn-wood,.wnum.wn-earth,.wnum.wn-metal{fill:var(--v12-ink);stroke:none}
 
 /* ===== v11.0 화면 검수 반영: 모바일 결론 폭, 밀어 보기 안내, 왼쪽 열 따라오기 ===== */
 .swipe-hint{display:none;margin:.2rem 0 .3rem}
