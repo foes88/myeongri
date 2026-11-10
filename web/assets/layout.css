@@ -235,3 +235,10 @@ body[data-dash-view="basis"] #status{display:none}
 .band-axis{display:flex;justify-content:space-between;font-size:.875rem;color:var(--v12-mute-strong);margin-top:6px}
 .band-note{margin:.3rem 0 0}
 @media (forced-colors:active){.band-seg::before{border-left-color:CanvasText}.band-seg.sel{outline-color:Highlight}.band-now{border-color:Highlight}.band-seg.clip::after{border-right-color:CanvasText}}
+
+/* ---- 분야 탭: 가로로 밀어야 보이는 막대 대신 줄바꿈으로 모두 보이게 하고, 선택한 탭과 아래 내용을 한 덩어리(탭 패널)로 묶는다 ---- */
+.dash-domains .dtabs{flex-wrap:wrap;overflow:visible;gap:6px;border-bottom:0;padding:0;margin:0 0 -2px;position:relative;z-index:1}
+.dash-domains .dtab{flex:0 1 auto;border:2px solid var(--v12-line);border-bottom:0;border-radius:var(--v12-radius-s) var(--v12-radius-s) 0 0;background:var(--v12-subtle);min-height:var(--v12-touch)}
+.dash-domains .dtab[aria-selected="true"]{background:var(--v12-surface);border-color:var(--v12-accent);border-bottom:2px solid var(--v12-surface);margin-bottom:0}
+.dash-domains .dpanel{border:2px solid var(--v12-accent);border-radius:0 var(--v12-radius-s) var(--v12-radius-s) var(--v12-radius-s);background:var(--v12-surface);padding:16px 18px;margin-top:0}
+@media (max-width:560px){.dash-domains .dtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.dash-domains .dtab{white-space:normal;justify-content:space-between;border-bottom:2px solid var(--v12-line);border-radius:var(--v12-radius-s)}.dash-domains .dtab[aria-selected="true"]{border-bottom:2px solid var(--v12-accent);background:var(--v12-accent-soft)}.dash-domains .dtabs{margin-bottom:8px}.dash-domains .dpanel{border-radius:var(--v12-radius-s);padding:14px}}

@@ -217,7 +217,7 @@ $('depth').addEventListener('input',depthNote);depthNote();
 /* ---------- 출생지 목록(전국 시·군) + 직접 입력 ---------- */
 (function(){const sel=$('place');sel.textContent='';(window.MINGLI_PLACES||[]).forEach(g=>{const og=document.createElement('optgroup');og.label=g.group;g.items.forEach(([n,v])=>{const o=document.createElement('option');o.value=v;o.textContent=n;og.append(o)});sel.append(og)});
   const og=document.createElement('optgroup');og.label='목록에 없는 곳';const o=document.createElement('option');o.value='__custom__';o.textContent='직접 입력(경도)';og.append(o);sel.append(og);
-  sel.value='서울특별시';sel.addEventListener('input',()=>{$('lonw').hidden=sel.value!=='__custom__'})})();
+  sel.value='경기도 안양시';sel.addEventListener('input',()=>{$('lonw').hidden=sel.value!=='__custom__'})})();
 
 /* ---------- 리포트 구성 ---------- */
 function chapter(no,title,...c){const s=el('section',null,'chapter');s.setAttribute('aria-labelledby','ch'+no);s.append(el('span','제'+no+'장','no'));const h=el('h2',title);h.id='ch'+no;s.append(h);return kids(s,c)}
