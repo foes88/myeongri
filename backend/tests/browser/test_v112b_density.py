@@ -70,7 +70,7 @@ def test_domain_panel_has_summary_then_topics_then_an_open_source_area(browser, 
             assert head and n_sent(head) <= 2                                                                               # A: 핵심 요약 최대 2문장
             assert p.evaluate("+getComputedStyle(document.querySelector('#dash-dom-panel .dp-headline')).fontWeight") <= 500   # 문장 전체를 굵게 하지 않는다
         else:
-            assert dom == "overall" and p.evaluate("document.querySelector('#dash-dom-panel').dataset.headlineInHero") == "1"   # 종합운은 위 핵심 결론이 같은 문장을 보임
+            assert p.evaluate("document.querySelector('#dash-dom-panel').dataset.headlineInHero") == "1"   # v12: 위 큰 결론이 선택 분야의 같은 문장을 보임(분야마다)
         topics = p.locator("#dash-dom-panel .dp-topics > .dp-topic")                                                        # B: 기본으로 보이는 주제(중요한 것만, 없으면 만들지 않는다)
         for i in range(topics.count()):
             t = topics.nth(i)

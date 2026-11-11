@@ -158,7 +158,7 @@ def test_reload_shows_the_form_with_the_url_year_and_resubmit_returns_to_the_sam
     fill(p)
     p.click("#f button[type=submit]")
     p.wait_for_selector("#dash[data-view]", state="attached", timeout=60000)
-    assert view(p) == "year" and p.inner_text("#h-concl") == "2030년의 흐름"
+    assert view(p) == "year" and p.inner_text("#h-concl") == "2030년 재물운의 흐름"
     assert p.input_value("#dash-dom-select") == "wealth"
     ctx.close()
 
@@ -210,7 +210,8 @@ def test_home_and_year_do_not_repeat_the_verdict_or_the_answer(browser, one):
     visible = nz(p.inner_text("#dash"))
     assert visible.count(lead) == 1, "핵심 문장이 한 화면에 두 번 이상 보인다"
     p.select_option("#dash-dom-select", "career")
-    assert p.locator("#dash-dom-panel .dp-head .chip").count() == 1               # 다른 분야는 그 분야의 판정을 보인다
+    assert p.locator("#dash-dom-panel .dp-head .chip").count() == 0 and p.locator("#dash .hero-tone:visible").count() == 1   # v12: 다른 분야의 판정도 위 큰 결론에 한 번만(패널에서 되풀이하지 않는다)
+    assert "직업·승진운" in p.inner_text("#h-concl")
     ctx.close()
 
 
@@ -409,7 +410,7 @@ def test_every_domain_and_every_year_of_the_range_keeps_the_engine_text(browser,
     for y in years:
         if kind != "year":
             p.locator(f"#verdict .tl-node[data-year='{y}']").click()
-            p.wait_for_function(f"document.getElementById('h-concl').textContent==='{y}년의 흐름'")
+            p.wait_for_function(f"document.getElementById('h-concl').textContent.startsWith('{y}년')")   # v12: 분야를 골라 두었으면 제목에 분야 이름이 붙는다
         for b in _blocks_of(v, y):
             p.select_option("#dash-dom-select", b['domain'])
             page_text = nz(p.evaluate("document.getElementById('dash').textContent"))

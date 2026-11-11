@@ -148,13 +148,21 @@ function hero(vm){
   const act=E('div',null,'hero-actions');
   const ask=E('button','궁금한 점 물어보기','hero-ask');ask.type='button';ask.onclick=()=>{const q=document.getElementById('q2');if(!q)return;const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;q.scrollIntoView({block:'center',behavior:red?'auto':'smooth'});q.focus({preventScroll:true})};
   act.append(ask);
-  const d=E('details',null,'hero-more');const hsm=E('summary');hsm.append(E('b','자세한 해석 보기'),E('span','  핵심 해석 전문 · 자세한 풀이 · 반대 근거와 한계','sum-hint'));d.append(hsm,E('p',null,'hero-extra'));
-  const yp=E('div',null,'year-panel');yp.id='dash-year-panel';A(yp,{'aria-live':'polite'});d.append(yp);const row=E('div',null,'hero-row');row.append(act,d);s.append(row);
+  const row=E('div',null,'hero-row');row.append(act);s.append(row);
   return s}
+/* 이 해의 종합 해석(연도 전체): 선택한 분야의 결론·연간 상세·월별 상세 뒤에 둔다. 해 전체의 핵심 결론·자세한 풀이·반대 근거와 한계 */
+function yearAll(vm){
+  const s=E('section',null,'dash-yearall');s.setAttribute('aria-labelledby','h-yall');
+  const h=E('h2','이 해의 종합 해석');h.id='h-yall';s.append(h);
+  const d=E('details',null,'hero-more');const hsm=E('summary');hsm.append(E('b','자세한 해석 보기'),E('span','  자세한 풀이 · 반대 근거와 한계','sum-hint'));
+  const yp=E('div',null,'year-panel');yp.id='dash-year-panel';A(yp,{'aria-live':'polite'});d.append(hsm,yp);s.append(d);return s}
 function fillHero(vm,S,root){
   const s=root.querySelector('.dash-conclusion');if(!s)return;const homeV=S.view==='home';
-  const y=S.year,ow=y!==null&&y!==undefined?(vm.block(y,'overall')||vm.blocksOf(y)[0]):null,m=ow?tv(ow.tone):null;
-  s.querySelector('#h-concl').textContent=(y!==null&&y!==undefined)?y+'년의 흐름':'타고난 사주의 흐름';
+  const y=S.year,has=y!==null&&y!==undefined,ov=has?(vm.block(y,'overall')||vm.blocksOf(y)[0]):null;
+  const dom=(!homeV&&has&&S.domain!=='overall')?vm.block(y,S.domain):null;   // 홈은 항상 종합운. 연도 풀이는 선택한 분야의 결론(종합운이 아닌 분야를 골랐는데 위에 종합운 결론이 나오지 않게)
+  const ow=dom||ov,m=ow?tv(ow.tone):null;
+  s.querySelector('#h-concl').textContent=has?y+'년'+(dom?' '+dom.name:'')+'의 흐름':'타고난 사주의 흐름';
+  s.dataset.domain=dom?dom.domain:'overall';
   const tone=s.querySelector('.hero-tone');tone.textContent=m?m[0]+' '+m[1]:'';tone.className='hero-tone '+(m?m[2]:'');
   const text=ow&&ow.headline?ow.headline:(vm.profile?vm.profile.conclusion:'이 결과에는 종합 결론이 없습니다.');
   const lead=first(text),sub=rest(text),ct=s.querySelector('.concl-text');ct.textContent='';
@@ -163,8 +171,7 @@ function fillHero(vm,S,root){
   const sg=(ow&&ow.signals)||{},hs=s.querySelector('.hero-signals');hs.textContent='';
   const covered=x=>dice(lead,x)>=SAME_MEANING||(!homeV&&dice(sub,x)>=SAME_MEANING);   // 홈은 머리 문장만 보이므로 그 문장이 말한 항목만 뺀다   // 위 문장이 이미 말한 항목은 되풀이하지 않는다
   [['좋은 흐름',(sg.support||[]).filter(x=>!covered(x))],['조심할 점',(sg.tension||[]).filter(x=>!covered(x))]].forEach(([lab,arr])=>{if(!arr.length)return;const row=E('div');row.append(E('dt',lab),E('dd',arr.join(', ')));hs.append(row)});
-  hs.hidden=!hs.childElementCount;
-  const ex=s.querySelector('.hero-extra');ex.textContent='';ex.append(E('b','핵심 해석 전문 '),document.createTextNode(text))}
+  hs.hidden=!hs.childElementCount}
 
 /* ---------- 2 올해의 주요 변화: 기존 데이터의 변화·기간·점검 문장과 기존 판정 요약만 보여 준다 ---------- */
 function changes(vm){
@@ -304,7 +311,9 @@ function fillYearPanel(vm,S,root,sel){
   /* 1 핵심 결론 */
   const core=E('div',null,'yp-core');const ch4=E('h4','핵심 결론');ch4.setAttribute('aria-level','3');core.append(ch4);
   const heroKeys=new Set();root.querySelectorAll('.dash-conclusion .concl-text,.dash-conclusion .hero-sub').forEach(e=>heroKeys.add(key18(e.textContent)));
-  const lead0=r.change||ow.headline,lead=lead0&&!heroKeys.has(key18(lead0))?lead0:null;if(lead)core.append(E('p',lead,'yp-change'));
+  const heroDom=(root.querySelector('.dash-conclusion')||{dataset:{}}).dataset.domain||'overall';   // 위 큰 결론이 종합운이 아니면 종합운의 머리 문장은 여기(이 해의 종합 해석)에서 읽는다
+  const leads=[];if(heroDom!=='overall'&&ow.headline)leads.push(ow.headline);const lead0=r.change||ow.headline;if(lead0&&leads.every(x=>key18(x)!==key18(lead0)))leads.push(lead0);
+  const shownLeads=leads.filter(x=>!heroKeys.has(key18(x)));shownLeads.forEach(x=>core.append(E('p',x,'yp-change')));const lead=shownLeads.length?shownLeads[0]:null;
   if(r.caution)core.append(E('p','주의: '+r.caution,'yp-caution'));
   if(lead||r.caution)L.append(core);
   /* 2 자세한 풀이 */
@@ -359,6 +368,9 @@ function fillSheet(vm,S,root,sync){
     if(keep){const k=items.findIndex(x=>x.from<=keep&&keep<=x.to);if(k>=0){MS.idx=k;MS.open=true}}}
   if(MS.idx>=items.length)MS.idx=0;
   ex.textContent='양력 1월부터 12월까지를 절기(절입) 기준 구간으로 나누어 모두 펼쳤습니다. 한 달 안에 구간이 둘 이상이면 날짜별로 따로 적었고, 날짜는 그 달 안에서 실제로 적용되는 기간입니다. 선택한 분야('+dn+')의 변화와, 분야와 상관없이 함께 읽을 사주 관계를 나란히 두었습니다.';
+  const guide=E('div',null,'ps-guide');   // 모든 행에 되풀이되는 용어 설명(접지 않고 항상 보인다)
+  guide.append(E('b','읽는 방법'),E('p','‘함께 읽을 사주 관계’는 분야와 상관없이 그 구간의 월 기운과 타고난 사주의 관계를 적은 공통 사실입니다. 위 글자는 하늘 기운, 아래 글자는 땅 기운이고, ‘나에게 ‘…’’은 위 글자가 나에게 어떤 성격으로 작용하는지를 쉬운 말로 옮긴 것입니다. 좋은 달·나쁜 달을 뜻하지 않습니다.'));
+  body.append(guide);
   const head=E('div',null,'ps-grid-head');head.setAttribute('aria-hidden','true');   // 눈으로 보는 열 이름(각 칸에는 읽어 주는 이름이 따로 있다)
   ['월','적용 날짜','선택 분야('+dn+')의 상세 변화','함께 읽을 사주 관계'].forEach(t=>head.append(E('span',t)));
   const wr=E('div',null,'ps-sheet');wr.append(head);
@@ -384,7 +396,7 @@ function fillSheet(vm,S,root,sync){
       else ch.append(E('p',S.domain==='overall'?'이 구간의 기운을 더해도 달라지는 구조가 확인되지 않았습니다.':dn+' 관련해서 달라지는 구조가 확인되지 않았습니다.','ps-empty'));
       /* 함께 읽을 사주 관계(분야와 무관한 공통 사실 — 월별 길흉 판정이 아니다) */
       const rl=E('div',null,'ps-rel');rl.append(lab('함께 읽을 사주 관계'));
-      rl.append(E('p',it.pillar_ko+'월 — 위 글자는 '+it.stem_el+', 아래 글자는 '+it.branch_el+' 기운입니다. 위 글자는 나에게 ‘'+it.god+'’으로 작용합니다.','ps-gi'));
+      rl.append(E('p',it.pillar_ko+'월 · 위 글자 '+it.stem_el+' · 아래 글자 '+it.branch_el+' 기운 · 나에게 ‘'+it.god+'’','ps-gi'));
       const rels=it.relations||[];
       if(rels.length){const ul=E('ul',null,'ps-list');rels.forEach(x=>ul.append(E('li',(x.where?x.where+': ':'')+x.kind+' 관계'+(x.reference?' (참고용)':''))));rl.append(E('p','타고난 사주와의 관계','ps-mini'),ul)}
       else rl.append(E('p','타고난 사주와 새로 생기는 부딪힘·합이 확인되지 않았습니다.','ps-empty'));
@@ -415,18 +427,17 @@ function fillDomain(vm,S,root){
   const pn=root.querySelector('#dash-dom-panel');if(!pn)return;pn.textContent='';
   const sub=root.querySelector('#dash-dom-sub');if(sub)sub.textContent=(S.year!==null&&S.year!==undefined?S.year+'년 · ':'')+((vm.domains.find(d=>d.domain===S.domain)||{}).name||'')+' — 위 선택 상자에서 분야와 연도를 바꾸면 이 내용이 함께 바뀝니다.';
   const ds=root.querySelector('#dash-dom-select'),ys=root.querySelector('#dash-year-select');   // 선택 상자를 지금 선택과 맞추고, 분야마다 그 해의 판정을 글자로 덧붙인다
-  if(ds){ds.value=S.domain;[...ds.options].forEach(o=>{const blk=vm.block(S.year,o.value),m=blk?tv(blk.tone):null,nm=(vm.domains.find(d=>d.domain===o.value)||{}).name||o.value;o.textContent=nm+(m&&o.value!=='overall'?' · '+m[0]+' '+m[1]:'')})}
+  if(ds){ds.value=S.domain;[...ds.options].forEach(o=>{const blk=vm.block(S.year,o.value),m=blk?tv(blk.tone):null,nm=(vm.domains.find(d=>d.domain===o.value)||{}).name||o.value;o.textContent=nm})}
   if(ys&&S.year!==null&&S.year!==undefined)ys.value=String(S.year);
   const b=vm.block(S.year,S.domain);if(!b){pn.append(E('p','이 분야·연도의 해석이 없습니다.','muted'));return}
   const m=tv(b.tone);
-  pn.setAttribute('aria-labelledby','dtab-'+S.domain);
-  const hd=E('div',null,'dp-head');hd.append(E('h3',b.name));if(S.domain!=='overall')hd.append(E('span',m[0]+' '+m[1],'chip '+m[2]));pn.append(hd);   // 종합운의 판정은 위 핵심 결론에 이미 있다
+  const hd=E('div',null,'dp-head'),h3=E('h3',b.name);h3.id='dom-h-'+S.domain;pn.setAttribute('aria-labelledby',h3.id);hd.append(h3);pn.append(hd);   // 판정(기호+글자)은 위 선택 분야 결론에 있다
   const kk=t=>String(t).replace(/\s+/g,'').slice(0,18);
   pn.dataset.deduped='0';pn.dataset.dropkeys='';   // 요약·주제별 해석·원문을 함께 두므로 화면에서 지우는 문장이 없다
   /* A 핵심 요약: 머리 문장 최대 2문장(원문 그대로, 굵지 않게). 남는 문장은 ‘전체 해석’에 있다 */
   const f1=first(b.headline),r1=rest(b.headline),f2=first(r1),sumText=(f1+(f2?' '+f2:'')).trim(),f2rest=f2?r1.slice(f2.length).trim():'';
   const heroTxt=[...root.querySelectorAll('.dash-conclusion .concl-text,.dash-conclusion .hero-sub')].map(e=>e.textContent).join(' ');
-  const sameAsHero=S.domain==='overall'&&heroTxt&&dice(sumText||b.headline,heroTxt)>=0.6;   // 종합운은 위 핵심 결론이 같은 문장을 이미 보이므로 되풀이하지 않는다
+  const sameAsHero=heroTxt&&dice(sumText||b.headline,heroTxt)>=0.6;   // 위 선택 분야 결론이 같은 문장을 이미 보이므로 되풀이하지 않는다
   if(!sameAsHero)pn.append(E('p',sumText||b.headline,'dp-headline'));
   else pn.dataset.headlineInHero='1';
   /* B 주제별 해석: 엔진이 문장을 만든 칸(kind)별. 중요한 주제(함께 고려할 점·시기 참고)와 현실 관점은 기본으로 보이고, 나머지 주제는 접힘. A 와 같은 의미의 문장은 접힘으로 보낸다(지우지 않는다) */
@@ -662,7 +673,7 @@ function build(a){
     const cx=document.getElementById('ctxline');if(cx)cx.textContent='지금 보고 있는 것: '+(S.year?S.year+'년 · ':'')+(it?it.span+' ('+it.term+' 구간) · ':'')+nm;
     if(typeof window.MingliChips==='function')window.MingliChips(a,window.MingliSel);
   }
-  root.append(controlBar(vm),viewNav(),ctxBar(),sheetControls(vm,S,sel),hero(vm),homeLinks(),changes(vm),sheetSection(),domains(vm,S,sel),flowFold(vm,S,sel),basisHead(),basisSaju(),evidence(vm),lifeSection());
+  root.append(controlBar(vm),viewNav(),ctxBar(),sheetControls(vm,S,sel),hero(vm),homeLinks(),domains(vm,S,sel),sheetSection(),yearAll(vm),changes(vm),flowFold(vm,S,sel),basisHead(),basisSaju(),evidence(vm),lifeSection());
   sel({});
   return root}
 

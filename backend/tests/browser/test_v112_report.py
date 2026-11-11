@@ -80,8 +80,8 @@ def test_the_first_screen_answers_what_kind_of_year_this_is(browser, one, size):
     big = p.evaluate("[...document.querySelectorAll('#dash h1,#dash h2,#dash h3,#dash p')].filter(e=>e.offsetParent!==null && e.getBoundingClientRect().top<innerHeight).map(e=>[parseFloat(getComputedStyle(e).fontSize),e.className]).sort((a,b)=>b[0]-a[0])[0][1]")
     assert "concl-text" in big                                                                                           # 화면에서 가장 큰 글자는 핵심 해석
     assert p.locator(".hero-sub").inner_text().count("。") == 0 and len(p.locator(".hero-sub").inner_text()) < 200      # 보조 설명은 짧게(상세는 펼치기)
-    order = p.evaluate("['.dash-bar','.dash-conclusion','.dash-changes','.dash-domains','.dash-flow','#dash-evidence'].map(s=>document.querySelector(s).getBoundingClientRect().top+scrollY)")
-    assert order == sorted(order)                                                                                        # 핵심 해석 → 주요 변화 → 분야별 해석 → 시기별 흐름 → 해석의 근거
+    order = p.evaluate("['.dash-bar','.dash-conclusion','.dash-domains','.dash-sheet','.dash-yearall','.dash-changes','.dash-flow','#dash-evidence'].map(s=>document.querySelector(s).getBoundingClientRect().top+scrollY)")
+    assert order == sorted(order)                                                                                        # 핵심 해석(선택 분야) → 분야별 연간 상세 → 시기별 상세 → 종합 해석 → 주요 변화 → 다른 해 → 해석의 근거(v12 배치 순서)
     ctx.close()
 
 

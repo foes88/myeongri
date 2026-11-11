@@ -43,8 +43,8 @@ def test_layout_at_five_widths(browser, one, size):
     assert p.evaluate("document.getElementById('dash-evidence').open") is False                                       # v11.2: 해석의 근거는 기본 접힘
     gap = p.evaluate("(()=>{const f=document.querySelector('.dash-flow').getBoundingClientRect(),e=document.getElementById('dash-evidence').getBoundingClientRect();return e.top-f.bottom})()")
     assert 0 <= gap <= 80                                                                                           # 시기별 흐름 바로 아래에 근거가 이어진다(빈 공간 없음)
-    order = p.evaluate("['.dash-bar','.dash-conclusion','.dash-changes','.dash-domains','.dash-flow','#dash-evidence'].map(s=>document.querySelector(s).getBoundingClientRect().top+scrollY)")
-    assert order == sorted(order)                                                                                   # 컨트롤 바 → 핵심 해석 → 주요 변화 → 분야별 해석 → 시기별 흐름 → 해석의 근거
+    order = p.evaluate("['.dash-bar','.dash-conclusion','.dash-domains','.dash-sheet','.dash-yearall','.dash-changes','.dash-flow','#dash-evidence'].map(s=>document.querySelector(s).getBoundingClientRect().top+scrollY)")
+    assert order == sorted(order)                                                                                   # 컨트롤 바 → 선택 분야 결론 → 분야별 연간 상세 → 시기별 상세 → 종합 해석 → 주요 변화 → 다른 해 → 해석의 근거(v12 배치 순서)
     assert not [x for x in console if "PAGEERROR" in x or "Content Security" in x]
     ctx.close()
 
@@ -71,12 +71,12 @@ def test_grid_cell_click_selects_year_and_domain_everywhere(browser, one):
     analyze(p)
     p.locator("#verdict .dgrid .cell[data-year='2029'][data-domain='wealth']").click()
     assert p.input_value("#dash-dom-select") == "wealth"
-    assert p.inner_text("#dash-dom-panel .dp-head h3") == "재물운" and p.inner_text("#h-concl") == "2029년의 흐름"
+    assert p.inner_text("#dash-dom-panel .dp-head h3") == "재물운" and p.inner_text("#h-concl") == "2029년 재물운의 흐름"   # v12: 큰 결론은 선택한 분야(재물운)의 결론
     assert p.locator("#verdict .tl-node[aria-pressed=true]").get_attribute("data-year") == "2029"
     assert p.locator("#verdict .dgrid .cell[aria-pressed=true]").count() == 1
     assert p.inner_text("#ctxline") == "지금 보고 있는 것: 2029년 · 재물운"
     cell_label = p.inner_text("#verdict .dgrid .cell[data-year='2029'][data-domain='wealth'] .lab")             # 표 셀과 상세의 상태 표시가 같다
-    assert cell_label in p.inner_text("#dash-dom-panel .dp-head .chip")
+    assert cell_label in p.inner_text(".hero-tone")
     ctx.close()
 
 
@@ -126,11 +126,11 @@ def test_one_year_and_five_year_views_agree_on_the_same_year(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)                                                                                                       # 5년: 2027~2031
     p.locator("#verdict .dgrid .cell[data-year='2028'][data-domain='wealth']").click()
-    five = {"chip": p.inner_text("#dash-dom-panel .dp-head .chip"), "head": p.inner_text("#dash-dom-panel .dp-headline"), "hero": p.inner_text(".concl-text")}
+    five = {"chip": p.inner_text(".hero-tone"), "head": p.inner_text(".hero-sub"), "hero": p.inner_text(".concl-text")}   # v12: 판정·머리 문장은 위 큰 결론(선택 분야)에 있다
     p.click("#dash-to1")                                                                                             # v11.1: 모드를 바꿔도 선택한 연도(2028)·분야(재물)가 유지된다
     p.wait_for_function("document.querySelectorAll('#verdict .tl-node').length===0 && (document.getElementById('dash-span')||{}).textContent==='2028년'", timeout=60000)
     assert p.input_value("#dash-dom-select") == "wealth"
-    one_y = {"chip": p.inner_text("#dash-dom-panel .dp-head .chip"), "head": p.inner_text("#dash-dom-panel .dp-headline"), "hero": p.inner_text(".concl-text")}
+    one_y = {"chip": p.inner_text(".hero-tone"), "head": p.inner_text(".hero-sub"), "hero": p.inner_text(".concl-text")}
     assert one_y == five                                                                                             # 같은 해의 결론이 보기 범위와 무관하게 같다
     ctx.close()
 

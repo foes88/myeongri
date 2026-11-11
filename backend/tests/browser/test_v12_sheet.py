@@ -169,7 +169,7 @@ def test_wide_layout_aligns_four_columns_with_the_header(browser, one, w):
     assert g["d"][1] == g["pr"][1] == g["rl"][1]                                                          # 같은 행은 위가 같다
     assert g["pr"][2] >= 280 and g["rl"][2] >= 240                                                        # 열이 지나치게 좁아지지 않는다
     assert g["fs"] >= 16 and g["lh"] / g["fs"] >= 1.8 and g["dateFs"] >= 14 and g["over"] <= 0
-    assert abs(g["h2"] - 32) <= 1
+    assert abs(g["h2"] - 32) <= 1   # 시기별 상세 해설 제목
     ctx.close()
 
 
@@ -298,4 +298,83 @@ def test_sheet_in_forced_colors_and_zoom_simulation_has_no_overflow_and_keeps_th
     ring = p.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.ps-period.sel'));return [c.outlineStyle,parseFloat(c.outlineWidth)]})()")
     assert ring[0] != "none" and ring[1] >= 2, ring                                                        # 선택한 구간은 강제 색상에서도 윤곽으로 구분
     assert "선택됨" in p.locator(".ps-period.sel .ps-ask").first.inner_text()                                    # 글자로도 구분(색만으로 전달하지 않는다)
+    ctx.close()
+
+
+# ------------------------------------------------------------------ 선택 분야 일치·배치 순서·접근성 연결(검토 지적 3건)
+LABELS = {"opportunity": "기회", "cautious": "주의", "mixed": "양면", "thin": "근거 부족", "quiet": "변화 없음", "steady": "안정", "balance": "균형"}
+SYM = {"opportunity": "▲", "cautious": "▽", "mixed": "◆", "thin": "?", "quiet": "–", "steady": "●", "balance": "○"}
+
+
+def test_big_conclusion_follows_the_selected_domain_and_home_stays_overall(browser, one):
+    """가족운을 골랐는데 위에 종합운 결론('기회')이 나오던 문제: 큰 결론·판정·보조 설명이 선택 분야와 같아야 한다(홈의 종합운은 그대로)."""
+    ctx, p, reqs, console = open_page(browser, one, "360")
+    a = analyze_with_response(p, kind="r5")
+    goto_year(p, "#/year/2027")
+    for y in (2027, 2029):
+        p.select_option("#dash-year-select", str(y))
+        settle(p)
+        for b in a["verdict"]["detail"][str(y)]["blocks"]:
+            p.select_option("#dash-dom-select", b["domain"])
+            settle(p)
+            title = f"{y}년" + ("" if b["domain"] == "overall" else f" {b['name']}") + "의 흐름"
+            assert p.inner_text("#h-concl") == title, (y, b["domain"])
+            assert LABELS[b["tone"]] in p.inner_text(".hero-tone") and SYM[b["tone"]] in p.inner_text(".hero-tone"), (y, b["domain"], b["tone"], p.inner_text(".hero-tone"))
+            assert nz(p.inner_text(".concl-text") + p.inner_text(".hero-sub")) == nz(b["headline"]), (y, b["domain"])   # 선택 분야의 머리 문장 그대로(새 문장 없음)
+            assert p.locator("#dash-dom-panel .dp-head h3").inner_text() == b["name"]
+            assert p.locator("#dash-dom-panel .dp-headline").count() == 0                                          # 같은 머리 문장을 아래에서 되풀이하지 않는다
+    p.select_option("#dash-dom-select", "family")
+    settle(p)
+    p.evaluate("location.hash='#/home/2027'")
+    p.wait_for_function("(document.getElementById('dash')||{dataset:{}}).dataset.view==='home'")
+    settle(p)
+    ov = next(b for b in a["verdict"]["detail"]["2027"]["blocks"] if b["domain"] == "overall")
+    assert p.inner_text("#h-concl") == "2027년의 흐름" and nz(p.inner_text(".concl-text")) in nz(ov["headline"])   # 홈은 분야를 골라 둬도 종합운
+    ctx.close()
+
+
+@pytest.mark.parametrize("w", [1440, 360])
+def test_reading_order_is_selected_domain_then_monthly_detail_then_general_reading_and_evidence(browser, one, w):
+    ctx = browser.new_context(viewport={"width": w, "height": 900})
+    p = ctx.new_page()
+    p.goto(one["base"] + "/consult.html")
+    run(p, "r5", "2027", doms=None)
+    goto_year(p, "#/year/2027/family")
+    tops = p.evaluate("['.ps-controls','.dash-conclusion','.dash-domains','.dash-sheet','.dash-yearall','.dash-changes','.dash-flow','#dash-evidence'].map(s=>document.querySelector(s).getBoundingClientRect().top+scrollY)")
+    assert tops == sorted(tops), tops                                                                       # 선택 → 선택 분야 결론 → 연간 상세 → 월별 → 종합 해석·변화 → 다른 해 → 근거
+    dom_top, sheet_top = tops[2], tops[3]
+    assert dom_top < sheet_top
+    ctx.close()
+
+
+def test_monthly_rows_make_the_change_the_main_text_and_the_common_relation_secondary_with_one_shared_guide(browser, one):
+    ctx, p, reqs, console = open_page(browser, one, "1440")
+    a = analyze_with_response(p, kind="r5")
+    goto_year(p, "#/year/2027")
+    guide = p.locator(".dash-sheet .ps-guide")
+    assert guide.is_visible() and "읽는 방법" in guide.inner_text() and "위 글자는 하늘 기운" in guide.inner_text()   # 반복되는 용어 설명은 한 번, 항상 보이게
+    items = a["verdict"]["months"]["2027"]["items"]
+    for r in p.locator(".ps-period").all():
+        gi = r.locator(".ps-gi").inner_text()
+        assert "위 글자는" not in gi and "으로 작용합니다" not in gi                                       # 행마다 같은 설명 문장을 되풀이하지 않는다
+        i = int(r.get_attribute("data-item"))
+        it = items[i]
+        assert it["pillar_ko"] + "월" in gi and it["stem_el"] in gi and it["branch_el"] in gi and it["god"] in gi   # 사실(월 기운·성격)은 보존
+    fs = p.evaluate("(()=>{const q=s=>parseFloat(getComputedStyle(document.querySelector(s)).fontSize);return [q('.ps-prose li, .ps-prose p'),q('.ps-rel .ps-gi'),q('.ps-rel li')]})()")
+    assert fs[0] == 16 and 14 <= fs[1] < fs[0] and 14 <= fs[2] < fs[0], fs                                 # 변화(본문 16px) > 공통 관계(보조, 14px 이상)
+    ctx.close()
+
+
+def test_every_aria_reference_points_to_an_element_that_exists_for_every_domain(browser, one):
+    ctx, p, reqs, console = open_page(browser, one, "1440")
+    a = analyze_with_response(p, kind="r5")
+    goto_year(p, "#/year/2027")
+    for b in a["verdict"]["detail"]["2027"]["blocks"]:
+        p.select_option("#dash-dom-select", b["domain"])
+        settle(p)
+        miss = p.evaluate(r"""[...document.querySelectorAll('#dash [aria-labelledby],#dash [aria-controls],#dash [aria-describedby]')].flatMap(e=>
+          ['aria-labelledby','aria-controls','aria-describedby'].flatMap(k=>(e.getAttribute(k)||'').split(/\s+/).filter(Boolean).filter(id=>!document.getElementById(id)).map(id=>k+'→'+id)))""")
+        assert miss == [], (b["domain"], miss)
+        assert p.evaluate("document.getElementById(document.getElementById('dash-dom-panel').getAttribute('aria-labelledby')).textContent") == b["name"]   # 본문 영역의 이름 = 분야 제목
+        assert p.evaluate("new Set([...document.querySelectorAll('#dash [id]')].map(e=>e.id)).size === document.querySelectorAll('#dash [id]').length")   # id 중복 없음
     ctx.close()
