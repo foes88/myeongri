@@ -24,13 +24,12 @@ def test_topics_come_only_from_kinds_the_engine_produced_and_keep_every_sentence
     for y in (2027, 2029):
         p.locator(f"#verdict .tl-node[data-year='{y}']").click()
         for dom in ("overall", "wealth", "career"):
-            p.locator(f"#verdict .dtab[data-domain={dom}]").click()
+            p.select_option("#dash-dom-select", dom)
             b = next(x for x in v["detail"][str(y)]["blocks"] if x["domain"] == dom)
             expect = [TITLES[pt["kind"]] for pt in b["story_parts"] if pt["kind"] != "counter"]
             vis = p.evaluate("[...document.querySelectorAll('#dash-dom-panel .dp-topics > .dp-topic:not(.dp-think) h4')].map(h=>h.textContent)")
-            fold = p.evaluate("[...document.querySelectorAll('#dash-dom-panel .dp-fold h4')].map(h=>h.textContent)")
-            assert set(vis) <= SHOW, (y, dom, vis)                                                                           # 기본으로 보이는 주제는 중요한 것만
-            assert sorted(set(vis + fold)) == sorted(set(expect)), (y, dom, vis, fold, expect)                              # 데이터에 있는 주제만(보임+접힘), 새로 만들지 않는다
+            assert p.locator("#dash-dom-panel .dp-fold").count() == 0                                                        # v12: 주제별 해석은 접지 않고 모두 보인다
+            assert sorted(set(vis)) == sorted(set(expect)), (y, dom, vis, expect)                                           # 데이터에 있는 주제만, 새로 만들지 않는다
             body = norm(p.evaluate("document.getElementById('dash-dom-panel').textContent"))
             assert all(norm(pt["text"]) in body for pt in b["story_parts"])                                                 # 문장은 쪼개거나 바꾸지 않았고 모두 화면에 있다
     ctx.close()
@@ -41,7 +40,7 @@ def test_summary_is_not_bold_has_no_repeated_sentence_and_the_period_sentence_ha
     analyze(p)
     settle(p)
     for dom in ("overall", "wealth"):
-        p.locator(f"#verdict .dtab[data-domain={dom}]").click()
+        p.select_option("#dash-dom-select", dom)
         if p.locator('#dash-dom-panel .dp-headline').count():
             assert p.evaluate("+getComputedStyle(document.querySelector('#dash-dom-panel .dp-headline')).fontWeight") <= 500
         vis = p.evaluate("[...document.querySelectorAll('#dash-dom-panel .dp-headline, #dash-dom-panel .dp-topic p, #dash-dom-panel .dp-topic li')].filter(e=>e.checkVisibility()).map(e=>e.textContent)")
@@ -69,9 +68,8 @@ def test_older_saved_reports_without_story_parts_still_render_and_keep_the_origi
     box = capture_analysis(p)
     analyze(p)
     settle(p)
-    p.locator("#verdict .dtab[data-domain=wealth]").click()
-    assert "전체 해석과 근거 보기" in p.inner_text("#dash-dom-panel .dp-more summary")
-    p.locator("#dash-dom-panel .dp-more > summary").click()
+    p.select_option("#dash-dom-select", "wealth")
+    assert "전체 해석과 근거" in p.inner_text("#dash-dom-panel .dp-more > h3")                                              # v12: 접지 않는다
     assert "전체 해석" in p.inner_text("#dash-dom-panel .dp-more")                                                          # 칸 정보가 없어도 전체 해석은 그대로
     ctx.close()
 

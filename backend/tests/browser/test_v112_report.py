@@ -38,7 +38,7 @@ def test_every_original_sentence_of_the_selected_year_and_domain_is_still_on_the
     for y in (2027, 2029):
         p.locator(f"#verdict .tl-node[data-year='{y}']").click()
         for dom in DOMS:
-            p.locator(f"#verdict .dtab[data-domain={dom}]").click()
+            p.select_option("#dash-dom-select", dom)
             page_text = norm(p.evaluate("document.getElementById('dash').textContent"))
             blocks = {b["domain"]: b for b in v["detail"][str(y)]["blocks"]}
             for d in ("overall", dom):
@@ -77,7 +77,7 @@ def test_the_first_screen_answers_what_kind_of_year_this_is(browser, one, size):
     vh = p.evaluate("innerHeight")
     box = p.evaluate("(()=>{const r=document.querySelector('.concl-text').getBoundingClientRect();return [r.top,r.bottom]})()")
     assert 0 <= box[0] and box[1] <= vh                                                                                  # 핵심 해석이 첫 화면 안에 온전히 보인다
-    big = p.evaluate("[...document.querySelectorAll('#dash h1,#dash h2,#dash h3,#dash p')].filter(e=>e.offsetParent!==null).map(e=>[parseFloat(getComputedStyle(e).fontSize),e.className]).sort((a,b)=>b[0]-a[0])[0][1]")
+    big = p.evaluate("[...document.querySelectorAll('#dash h1,#dash h2,#dash h3,#dash p')].filter(e=>e.offsetParent!==null && e.getBoundingClientRect().top<innerHeight).map(e=>[parseFloat(getComputedStyle(e).fontSize),e.className]).sort((a,b)=>b[0]-a[0])[0][1]")
     assert "concl-text" in big                                                                                           # 화면에서 가장 큰 글자는 핵심 해석
     assert p.locator(".hero-sub").inner_text().count("。") == 0 and len(p.locator(".hero-sub").inner_text()) < 200      # 보조 설명은 짧게(상세는 펼치기)
     order = p.evaluate("['.dash-bar','.dash-conclusion','.dash-changes','.dash-domains','.dash-flow','#dash-evidence'].map(s=>document.querySelector(s).getBoundingClientRect().top+scrollY)")
@@ -89,7 +89,8 @@ def test_folds_open_with_the_keyboard_and_expose_their_state(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
     settle(p)
-    for sel in (".hero-more", "#dash-evidence", ".dp-more"):
+    assert p.locator(".hero-more").evaluate("e=>e.open") is True and p.locator(".dp-more").evaluate("e=>e.tagName") == "SECTION"   # v12: 연도 풀이의 해석 전문·전체 해석은 접지 않는다
+    for sel in ("#dash-evidence",):
         summ = p.locator(f"{sel} > summary").first
         assert p.locator(sel).first.evaluate("e=>e.open") is False
         summ.focus()
@@ -97,7 +98,7 @@ def test_folds_open_with_the_keyboard_and_expose_their_state(browser, one):
         assert p.locator(sel).first.evaluate("e=>e.open") is True, sel                                                   # 키보드(Enter)로 펼쳐진다
         p.keyboard.press("Enter")
         assert p.locator(sel).first.evaluate("e=>e.open") is False
-    marks = p.evaluate("""()=>[...document.querySelectorAll('.hero-more>summary,#dash-evidence>summary')].map(s=>getComputedStyle(s,'::before').content)""")
+    marks = p.evaluate("""()=>[...document.querySelectorAll('#dash-evidence>summary')].map(s=>getComputedStyle(s,'::before').content)""")
     assert all("▸" in m for m in marks)                                                                                  # 접힘 표시(▸) 가 보인다
     ctx.close()
 

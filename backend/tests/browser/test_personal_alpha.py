@@ -44,7 +44,7 @@ def test_personal_end_to_end(browser, one, size):
     p.click("#dash-evidence > summary")                                                                               # 사주 구조 요약(특징·변화·관점)은 해석의 근거 안에 있다
     pf = p.locator("#dash-evidence .ev-natal")
     assert pf.count() == 1 and "이 사주의 가장 뚜렷한 특징" in pf.inner_text() and pf.locator(".trio-item").count() == 3
-    assert hero.locator("details[open]").count() == 0
+    assert hero.locator("details[open]:not(.hero-more)").count() == 0   # v12: 연도 풀이의 해 전체 해석은 접지 않는다
     assert not any(w in pf.inner_text() + hero.inner_text() for w in ("격국", "용신", "식상생재", "claim", "대운", "세운"))
     # STEP3 연도 이동: 폼을 건드리지 않고 저장된 명식으로 다시 풀이
     posts_before = len([1 for m, u, pd in reqs if m == "POST" and u.endswith("/api/v1/reports")])

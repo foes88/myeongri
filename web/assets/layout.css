@@ -123,7 +123,7 @@ details.v12-why[open]>summary::before{content:"▾"}
 .dbtn.alt:hover{background:var(--v12-accent-soft);color:var(--v12-accent-ink)}
 .dash-links .dlink{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 4px;border-top:1px solid var(--v12-line);border-bottom:1px solid var(--v12-line);text-decoration:none;color:var(--v12-accent);font-weight:500}
 /* 홈: 핵심 문장 + 힘/점검 + 행동 + 시기별 흐름만. 자세한 해석·변화·분야·월별·근거는 연도 풀이로 */
-.dash[data-view="home"] .dash-changes,.dash[data-view="home"] .dash-domains,.dash[data-view="home"] .dash-months,.dash[data-view="home"] #dash-evidence,.dash[data-view="home"] .hero-row,.dash[data-view="home"] .hero-sub{display:none}
+.dash[data-view="home"] .dash-changes,.dash[data-view="home"] .dash-domains,.dash[data-view="home"] .dash-sheet,.dash[data-view="home"] .ps-controls,.dash[data-view="home"] #dash-evidence,.dash[data-view="home"] .hero-row,.dash[data-view="home"] .hero-sub{display:none}
 .dash[data-view="year"] .dash-home-actions,.dash[data-view="year"] .dash-home-links{display:none}
 /* 내 사주·근거: 근거 상자만 */
 
@@ -236,9 +236,60 @@ body[data-dash-view="basis"] #status{display:none}
 .band-note{margin:.3rem 0 0}
 @media (forced-colors:active){.band-seg::before{border-left-color:CanvasText}.band-seg.sel{outline-color:Highlight}.band-now{border-color:Highlight}.band-seg.clip::after{border-right-color:CanvasText}}
 
-/* ---- 분야 탭: 가로로 밀어야 보이는 막대 대신 줄바꿈으로 모두 보이게 하고, 선택한 탭과 아래 내용을 한 덩어리(탭 패널)로 묶는다 ---- */
-.dash-domains .dtabs{flex-wrap:wrap;overflow:visible;gap:6px;border-bottom:0;padding:0;margin:0 0 -2px;position:relative;z-index:1}
-.dash-domains .dtab{flex:0 1 auto;border:2px solid var(--v12-line);border-bottom:0;border-radius:var(--v12-radius-s) var(--v12-radius-s) 0 0;background:var(--v12-subtle);min-height:var(--v12-touch)}
-.dash-domains .dtab[aria-selected="true"]{background:var(--v12-surface);border-color:var(--v12-accent);border-bottom:2px solid var(--v12-surface);margin-bottom:0}
-.dash-domains .dpanel{border:2px solid var(--v12-accent);border-radius:0 var(--v12-radius-s) var(--v12-radius-s) var(--v12-radius-s);background:var(--v12-surface);padding:16px 18px;margin-top:0}
-@media (max-width:560px){.dash-domains .dtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.dash-domains .dtab{white-space:normal;justify-content:space-between;border-bottom:2px solid var(--v12-line);border-radius:var(--v12-radius-s)}.dash-domains .dtab[aria-selected="true"]{border-bottom:2px solid var(--v12-accent);background:var(--v12-accent-soft)}.dash-domains .dtabs{margin-bottom:8px}.dash-domains .dpanel{border-radius:var(--v12-radius-s);padding:14px}}
+/* ---- v12 시기별 펼침 해설: 분야·연도 선택 → 해의 전체 해석 → 1~12월(날짜 구간별) → 연간 상세 본문. 글자는 줄이지 않고 세로로 읽는다 ----
+   글꼴: 본고딕 계열 우선, 없으면 시스템 고딕(웹폰트를 내려받지 않는다 — 배포 환경 CSP 가 font-src 'self'). 본문 16px 이상 · 행간 1.85 · 보조 14px 이상 */
+.ps-controls,.dash-sheet,.dash-domains,.dash[data-view="year"] .dash-conclusion{--ps-font:"Noto Sans KR","Noto Sans CJK KR","Source Han Sans K","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--ps-gap:24px;--ps-row:26px;--ps-date:168px}
+.dash[data-view="year"] .hero-more>summary,.dash[data-view="year"] .hero-extra{display:none}   /* 해석 전문은 위 핵심 결론+보조 문장과 같은 글이라 펼쳐 둔 채 되풀이하지 않는다 */
+.dash[data-view="year"] .hero-more{border:0;padding:0;background:transparent}
+.ps-controls{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;max-width:560px;margin:.4rem 0 1.6rem}
+.ps-controls label{display:grid;gap:8px;font:500 .875rem/1.4 var(--ps-font);color:var(--v12-mute-strong)}
+.ps-controls select{font:500 1rem/1.4 var(--ps-font);min-height:48px;min-width:0;width:100%;padding:10px 12px;color:var(--v12-ink);background:var(--v12-subtle);border:1px solid var(--v12-line-strong);border-radius:7px;cursor:pointer}
+.dash-sheet,.dash-domains{margin:2.2rem 0 0;font-family:var(--ps-font)}
+.dash-sheet h2,.dash-domains h2{font:700 2rem/1.45 var(--ps-font);letter-spacing:-.8px;margin:0 0 .5rem;word-break:keep-all}
+.sheet-explain,.dom-sub{font-size:.875rem;line-height:1.85;color:var(--v12-mute-strong);max-width:54em;margin:.4rem 0 1.2rem;word-break:keep-all;overflow-wrap:anywhere}
+.sheet-none{font-size:1rem;line-height:1.85;color:var(--v12-mute-strong)}
+.ps-grid-head{display:grid;grid-template-columns:64px var(--ps-date) minmax(0,1.25fr) minmax(0,1fr);gap:var(--ps-gap);border-top:2px solid var(--v12-ink);border-bottom:1px solid var(--v12-line);padding:14px 0;font:500 .875rem/1.4 var(--ps-font);color:var(--v12-mute-strong)}
+.ps-month{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--ps-gap);border-bottom:2px solid var(--v12-ink)}
+.ps-month-title{margin:0;padding-top:var(--ps-row)}
+.ps-month-title strong{display:block;font:700 1.5rem/1.5 var(--ps-font);letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.ps-period{position:relative;display:grid;grid-template-columns:var(--ps-date) minmax(0,1.25fr) minmax(0,1fr);gap:var(--ps-gap);padding:var(--ps-row) 0;border-bottom:1px solid var(--v12-line)}
+.ps-period:last-child{border-bottom:0}
+.ps-period.sel{background:var(--v12-accent-soft);box-shadow:inset 4px 0 0 var(--v12-accent)}
+.ps-date,.ps-prose,.ps-rel{position:relative;min-width:0}
+.ps-date strong{display:block;font:600 .875rem/1.85 var(--ps-font);font-variant-numeric:tabular-nums}
+.ps-sub{display:block;font:400 .875rem/1.85 var(--ps-font);color:var(--v12-mute-strong);margin-top:6px}
+.ps-note{font-weight:500;color:var(--v12-now)}
+.ps-lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dash-sheet .ps-prose,.dash-sheet .ps-prose p,.dash-sheet .ps-prose li,.dash-sheet .ps-rel p,.dash-sheet .ps-rel li{font:400 1rem/1.85 var(--ps-font);letter-spacing:-.15px;word-break:keep-all;overflow-wrap:anywhere}   /* 기존 .dash p/li 규칙(17px·행간 1.7)보다 앞서도록 한 칸 더 구체적으로 */
+.dash-sheet .ps-prose p,.dash-sheet .ps-rel p{margin:0}.dash-sheet .ps-rel p+p,.dash-sheet .ps-rel ul,.dash-sheet .ps-rel .ps-mini{margin-top:16px}
+.dash-sheet .ps-rel .ps-mini{font-weight:500;color:var(--v12-mute-strong);font-size:.875rem;margin-bottom:0}
+.dash-sheet .ps-list{margin:0;padding-left:1.2em}.dash-sheet .ps-list li{margin:0}.dash-sheet .ps-list li+li{margin-top:8px}
+.dash-sheet .ps-empty{color:var(--v12-mute-strong)}
+.ps-ask{margin-top:16px;min-height:var(--v12-touch);padding:6px 14px;font:500 .875rem/1.4 var(--ps-font);color:var(--v12-accent-ink);background:var(--v12-surface);border:1px solid var(--v12-accent);border-radius:var(--v12-radius-s);cursor:pointer}
+.ps-ask[aria-pressed="true"]{background:var(--v12-accent);color:#fff}
+.mwith{margin-top:1.2rem;max-width:54em}
+/* 연간 상세: 본문 16px 이상 · 행간 1.85 · 문단 사이 16~20px */
+.dash-domains{padding-top:30px;border-top:2px solid var(--v12-ink)}
+.dash-domains .dpanel{border:0;background:transparent;padding:0}
+.dash-domains .dp-head h3,.dash-domains .dp-more>h3{font:700 1.5rem/1.5 var(--ps-font);letter-spacing:-.5px;margin:0 0 1rem}
+.dash-domains .dp-head h3{font-family:var(--ps-font)}
+.dash-domains .dp-more{margin-top:30px;padding-top:30px;border-top:1px solid var(--v12-line)}
+.dash-domains .dp-topic h4,.dash-domains .dp-src h4{font:600 1rem/1.5 var(--ps-font);color:var(--v12-accent-ink);margin:0 0 .6rem}
+.dash-domains .dp-story,.dash-domains .dp-headline,.dash-domains .dp-topic li{font-size:1rem;line-height:1.85;letter-spacing:-.15px;max-width:42em;word-break:keep-all;overflow-wrap:anywhere}
+.dash-domains .dp-story+.dp-story{margin-top:16px}
+.dash-domains .dp-topic,.dash-domains .dp-src{margin:0 0 30px}
+@media (max-width:999px){
+  .ps-grid-head{display:none}
+  .ps-lab{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:block;font:600 .875rem/1.5 var(--ps-font);color:var(--v12-accent-ink);margin-bottom:4px}
+  .ps-period{grid-template-columns:var(--ps-date) minmax(0,1fr);row-gap:18px}
+  .ps-rel{grid-column:2}
+}
+@media (max-width:639px){
+  .dash-sheet h2,.dash-domains h2{font-size:1.625rem;line-height:1.5;letter-spacing:-.6px}
+  .ps-month{grid-template-columns:minmax(0,1fr);gap:0}
+  .ps-month-title{padding-top:20px}
+  .ps-period{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 0}
+  .ps-rel{grid-column:auto}
+  .ps-controls{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+}
+@media (forced-colors:active){.ps-period.sel{outline:3px solid Highlight;outline-offset:-3px}.ps-ask[aria-pressed="true"]{border:3px solid Highlight}}

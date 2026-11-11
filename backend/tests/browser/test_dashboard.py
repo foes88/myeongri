@@ -58,7 +58,7 @@ def test_timeline_selection_syncs_every_region(browser, one):
     pressed = p.locator("#verdict .tl-node[aria-pressed=true]")
     assert pressed.count() == 1 and pressed.get_attribute("data-year") == "2030"
     assert p.inner_text("#h-concl") == "2030년의 흐름"
-    assert p.inner_text("#dash-dom-sub").startswith("2030년 기준")
+    assert p.inner_text("#dash-dom-sub").startswith("2030년 ·")
     assert p.locator("#verdict .dgrid th.selcol").inner_text() == "2030"
     assert p.locator("#verdict .dgrid td.selcell").get_attribute("data-year") == "2030"
     assert p.inner_text("#ctxline") == "지금 보고 있는 것: 2030년 · 종합운"
@@ -70,7 +70,7 @@ def test_grid_cell_click_selects_year_and_domain_everywhere(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
     p.locator("#verdict .dgrid .cell[data-year='2029'][data-domain='wealth']").click()
-    assert p.locator("#verdict .dtab[aria-selected=true]").get_attribute("data-domain") == "wealth"
+    assert p.input_value("#dash-dom-select") == "wealth"
     assert p.inner_text("#dash-dom-panel .dp-head h3") == "재물운" and p.inner_text("#h-concl") == "2029년의 흐름"
     assert p.locator("#verdict .tl-node[aria-pressed=true]").get_attribute("data-year") == "2029"
     assert p.locator("#verdict .dgrid .cell[aria-pressed=true]").count() == 1
@@ -80,18 +80,19 @@ def test_grid_cell_click_selects_year_and_domain_everywhere(browser, one):
     ctx.close()
 
 
-def test_domain_tabs_follow_arrow_keys_and_roles(browser, one):
+def test_domain_select_follows_arrow_keys_and_has_a_visible_label(browser, one):
+    # v12 개편: 분야 탭 대신 선택 상자(분야·연도). 키보드로 바꿔도 아래 내용이 함께 바뀌고 이름표가 있다
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
-    assert p.get_attribute("#verdict .dtabs", "role") == "tablist" and p.locator("#verdict .dtab[role=tab]").count() == 5
-    assert p.locator("#dash-dom-panel[role=tabpanel]").count() == 1
-    p.locator("#verdict .dtab").first.focus()
-    p.keyboard.press("ArrowRight")
-    assert p.locator("#verdict .dtab[aria-selected=true]").get_attribute("data-domain") == "wealth"
+    assert p.locator("#verdict .ps-controls label:has(#dash-dom-select) > span").inner_text() == "분야" and p.locator("#dash-dom-select option").count() == 5
+    assert p.locator("#verdict .ps-controls label:has(#dash-year-select) > span").inner_text() == "연도"
+    p.locator("#dash-dom-select").focus()
+    p.keyboard.press("ArrowDown")
+    assert p.input_value("#dash-dom-select") == "wealth"
     p.keyboard.press("End")
-    assert p.locator("#verdict .dtab[aria-selected=true]").get_attribute("data-domain") == "family"
+    assert p.input_value("#dash-dom-select") == "family"
     p.keyboard.press("Home")
-    assert p.locator("#verdict .dtab[aria-selected=true]").get_attribute("data-domain") == "overall"
+    assert p.input_value("#dash-dom-select") == "overall"
     ctx.close()
 
 
@@ -128,7 +129,7 @@ def test_one_year_and_five_year_views_agree_on_the_same_year(browser, one):
     five = {"chip": p.inner_text("#dash-dom-panel .dp-head .chip"), "head": p.inner_text("#dash-dom-panel .dp-headline"), "hero": p.inner_text(".concl-text")}
     p.click("#dash-to1")                                                                                             # v11.1: 모드를 바꿔도 선택한 연도(2028)·분야(재물)가 유지된다
     p.wait_for_function("document.querySelectorAll('#verdict .tl-node').length===0 && (document.getElementById('dash-span')||{}).textContent==='2028년'", timeout=60000)
-    assert p.locator("#verdict .dtab[aria-selected=true]").get_attribute("data-domain") == "wealth"
+    assert p.input_value("#dash-dom-select") == "wealth"
     one_y = {"chip": p.inner_text("#dash-dom-panel .dp-head .chip"), "head": p.inner_text("#dash-dom-panel .dp-headline"), "hero": p.inner_text(".concl-text")}
     assert one_y == five                                                                                             # 같은 해의 결론이 보기 범위와 무관하게 같다
     ctx.close()
@@ -184,7 +185,7 @@ def test_split_year_shows_real_segments_with_boundaries(browser, one):
 def test_keyboard_focus_is_visible_on_every_kind_of_control(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
-    for sel in ("#dash-to5", "#verdict .tl-node", "#verdict .dgrid .cell", "#verdict .dtab", "#verdict .fold summary"):
+    for sel in ("#dash-to5", "#verdict .tl-node", "#verdict .dgrid .cell", "#dash-dom-select"):
         p.locator(sel).first.focus()
         p.keyboard.press("Shift+Tab")
         p.keyboard.press("Tab")
@@ -200,7 +201,7 @@ def test_mobile_timeline_scrolls_inside_and_page_never_overflows(browser, one):
     assert p.evaluate("(()=>{const t=document.querySelector('#verdict .timeline');return t.scrollWidth>t.clientWidth})()")           # 타임라인 자체가 가로 스크롤
     assert p.evaluate("(()=>{const t=document.querySelector('#verdict .dgrid-scroll');return t.scrollWidth>t.clientWidth})()")        # 표도 자체 스크롤
     assert not p.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-    for sel in ("#dash-to5", "#dash-next", "#verdict .tl-node", "#verdict .dtab", "#verdict .dgrid .cell"):                         # 터치 영역 44px 이상
+    for sel in ("#dash-to5", "#dash-next", "#verdict .tl-node", "#dash-dom-select", "#verdict .dgrid .cell"):                         # 터치 영역 44px 이상
         assert p.locator(sel).first.bounding_box()["height"] >= 44, sel
     ctx.close()
 
@@ -212,5 +213,5 @@ def test_new_analysis_starts_from_first_year_and_overall(browser, one):
     p.click("#dash-next")
     p.wait_for_function("(document.getElementById('dash-span')||{}).textContent==='2028–2032년'", timeout=60000)
     assert p.locator("#verdict .tl-node[aria-pressed=true]").get_attribute("data-year") == "2031"                    # v11.1: 다음 해로 옮기면 선택한 해도 함께 한 해 뒤(2030→2031)
-    assert p.locator("#verdict .dtab[aria-selected=true]").get_attribute("data-domain") == "career"                  # 선택한 분야는 유지
+    assert p.input_value("#dash-dom-select") == "career"                  # 선택한 분야는 유지
     ctx.close()

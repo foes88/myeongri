@@ -290,8 +290,6 @@ function flow(vm,S,sel){
   const lg=E('p',null,'dlegend');['opportunity','cautious','mixed','thin','quiet','steady'].forEach(k=>{const m=TV[k];const sp=E('span',null,m[2]);sp.textContent=m[0]+' '+m[1]+(k==='mixed'?'(기회와 점검할 점이 함께)':'');lg.append(sp)});const lf=E('details',null,'fold legend-fold');lf.append(E('summary','기호 설명 보기'),lg);
   lf.append(E('p','기회·주의는 그해의 구조 변화가 한쪽으로 뚜렷할 때만 표시합니다. 좋은 일·나쁜 일이 일어난다는 뜻이 아니며 확률이나 점수도 아닙니다. 근거가 부족하면 ‘근거 부족’으로 두고 억지로 방향을 정하지 않습니다.','small muted'));gw.append(lf);
   sec.append(gw);
-  // 선택한 해 패널
-  sec.append(monthsSection(vm));
   return sec}
 
 /* 비슷한 문장 겹침 제거(앞 16자 기준) */
@@ -314,7 +312,7 @@ function fillYearPanel(vm,S,root,sel){
   const para=(label,texts,max)=>{const t=uniq(texts).slice(0,max||2);if(!t.length)return;n++;const d=E('div',null,'yp-para');d.append(E('b',label,'ypl'),E('span',t.join(' ')));det.append(d)};
   para('타고난 사주에서는',why.natal,1);
   if(S.domain!=='overall')para('이 해에 달라지는 조건은',[r.why].concat(why.period||[]),2);
-  else{n++;const d=E('div',null,'yp-para');d.append(E('b','이 해에 달라지는 조건은','ypl'),E('span','아래 ‘분야별 해석 · 종합운’에 자세히 풀어 두었습니다. 다른 분야의 조건을 보려면 분야 탭을 바꿔 보세요.'));det.append(d)}
+  else{n++;const d=E('div',null,'yp-para');d.append(E('b','이 해에 달라지는 조건은','ypl'),E('span','아래 ‘분야별 연간 상세 해설’에 자세히 풀어 두었습니다. 다른 분야의 조건을 보려면 위의 분야 선택 상자를 바꿔 보세요.'));det.append(d)}
   if(th)para('이 해의 주제는',[th.theme+' '+th.link]);
   const sg=vm.seg(y);
   if(sg.length>1){n++;const w=E('div',null,'yp-seg');const sh5=E('h5','이 해의 구간(입춘·큰 흐름 교체 기준)');sh5.setAttribute('aria-level','4');w.append(sh5);const ul=E('ul');sg.forEach(s=>{const li=E('li');li.append(E('b',s.label),document.createTextNode(' ('+s.days+'일)'+(s.note?' · '+s.note:'')));ul.append(li)});w.append(ul);
@@ -330,76 +328,95 @@ function fillYearPanel(vm,S,root,sel){
   ycols.append(L,R);yp.append(ycols);
 }
 
-/* ---------- C-하 월별 흐름(v10.3): 실제 절입 구간·월의 기운·원국과의 관계만. 월별 좋고 나쁨 판정은 하지 않는다 ---------- */
-const MS={open:false,year:null,idx:0,pending:null};
-function monthLevel(it,dom){
-  if(dom&&dom!=='overall'){if((it.changes||{})[dom])return 'changes'}else if(Object.keys(it.changes||{}).length)return 'changes';
-  return (it.relations||[]).some(x=>!x.reference)?'relations':'none'}
-const MLV={changes:['●','달라지는 점 있음'],relations:['◐','원국과 관계만'],none:['○','달라지는 점 없음']};
-function monthsSection(vm){
-  const sec=E('section',null,'dash-months');sec.setAttribute('aria-labelledby','h-months');
-  const h=E('h3','월별 흐름');h.id='h-months';sec.append(h);
-  const bar=E('div',null,'mbar');
-  const bt=E('button','월별 흐름 보기','navbtn mtoggle');bt.type='button';bt.id='dash-months-toggle';A(bt,{'aria-expanded':'false','aria-controls':'dash-months-body'});
-  bar.append(bt,E('span','선택한 해를 절기(절입) 기준으로 나눠 봅니다.','small muted'));sec.append(bar);
-  const body=E('div',null,'mbody');body.id='dash-months-body';body.hidden=true;sec.append(body);
-  return sec}
-function fillMonths(vm,S,root,sync,goYear){
-  const sec=root.querySelector('.dash-months');if(!sec)return;
-  const bt=sec.querySelector('.mtoggle'),body=sec.querySelector('#dash-months-body');
-  const has=vm.months(S.year)!==null;sec.hidden=false;
-  if(!has){bt.hidden=true;body.hidden=false;body.textContent='';body.append(E('p','이 상담에는 월별 흐름이 들어 있지 않습니다. 월별 흐름이 생기기 전에 저장한 상담이거나, 1901~2049년 범위 밖의 해입니다. 다시 분석하면 월별 흐름을 볼 수 있습니다.','small muted'));return}
-  bt.hidden=false;
-  bt.onclick=()=>{MS.open=!MS.open;fillMonths(vm,S,root,sync,goYear);if(sync)sync();if(MS.open&&window.MingliMotion)window.MingliMotion.appear(sec.querySelectorAll('.mcell'),{y:6,duration:0.3,stagger:0.03})};
-  bt.setAttribute('aria-expanded',String(MS.open));bt.textContent=MS.open?'월별 흐름 접기':'월별 흐름 보기';body.hidden=!MS.open;
-  body.textContent='';if(!MS.open)return;
-  const mo=vm.months(S.year),items=mo.items;
-  if(MS.year!==S.year){MS.year=S.year;const f=items.findIndex(x=>monthLevel(x,S.domain)==='changes');MS.idx=f>=0?f:0;if(MS.keepMonth){const k=items.findIndex(x=>x.from<=MS.keepMonth&&MS.keepMonth<=x.to);if(k>=0)MS.idx=k;MS.keepMonth=null}if(MS.pending==='first')MS.idx=0;if(MS.pending==='last')MS.idx=items.length-1;MS.pending=null}
-  if(MS.idx>=items.length)MS.idx=0;
+/* ---------- C 시기별 상세 해설(v12): 양력 1~12월을 절기 구간까지 모두 펼쳐 한 페이지에서 읽는다 ----------
+   월별 데이터(v10.3 months)는 실제 절입 구간(날짜 단위)이다. 양력 한 달과 구간은 다르므로 구간을 달 경계에서 잘라 그 달에 실제 적용되는 날짜를 적고,
+   원래 구간(전체 날짜)을 함께 적어 혼동하지 않게 한다. 구간마다 다른 값을 한 달의 같은 판정으로 합치지 않는다. 월별 좋고 나쁨 판정은 하지 않는다. */
+const MS={open:false,year:null,idx:0,keepMonth:null};   // open/idx: 상담 질문을 걸 구간 하나(없으면 연도·분야 기준)
+const lastDay=(y,m)=>new Date(y,m,0).getDate();
+const iso2=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+/* items(절기 구간) → 1~12월. 한 달에 겹치는 구간을 모두 담고, 그 달 안의 실제 적용 날짜(from~to)를 계산한다 */
+function sheetMonths(items,year){
+  const out=[];
+  for(let m=1;m<=12;m++){const a=iso2(year,m,1),b=iso2(year,m,lastDay(year,m)),parts=[];
+    items.forEach((it,i)=>{if(it.to<a||it.from>b)return;const f=it.from>a?it.from:a,t=it.to<b?it.to:b;parts.push({item:it,idx:i,from:f,to:t,cut:f!==it.from||t!==it.to})});
+    out.push({month:m,parts})}
+  return out}
+function sheetSection(){
+  const sec=E('section',null,'dash-sheet');sec.setAttribute('aria-labelledby','h-sheet');
+  const h=E('h2','','sheet-h');h.id='h-sheet';
+  sec.append(h,E('p',null,'sheet-explain'),E('div',null,'sheet-body'));return sec}
+function fillSheet(vm,S,root,sync){
+  const sec=root.querySelector('.dash-sheet');if(!sec)return;
+  const h=sec.querySelector('.sheet-h'),ex=sec.querySelector('.sheet-explain'),body=sec.querySelector('.sheet-body');body.textContent='';
   const dn=(vm.domains.find(d=>d.domain===S.domain)||{}).name||'종합운';
-  const grid=E('div',null,'mgrid');A(grid,{role:'group','aria-label':S.year+'년 월별 구간(눌러서 선택)'});
-  items.forEach((it,i)=>{const lv=monthLevel(it,S.domain),lm=MLV[lv];const b=E('button',null,'mcell lv-'+lv);b.type='button';b.dataset.idx=i;A(b,{'aria-pressed':String(i===MS.idx),'aria-label':it.span+', '+it.term+' 구간, '+lm[1]});
-    b.append(E('span',it.span,'mspan'),E('span',it.term+' 구간'+(it.carry_in?' (이어짐)':''),'mterm'),E('span',it.pillar_ko+'월','mpil'),E('span',lm[0]+' '+lm[1],'mlv'),E('span',i===MS.idx?'선택됨':'','msel'));
-    b.onclick=()=>{MS.idx=i;fillMonths(vm,S,root,sync,goYear);if(sync)sync();const nb=root.querySelector('.mcell[aria-pressed="true"]');if(nb)nb.focus()};grid.append(b)});
-  body.append(grid);
-  const it=items[MS.idx],det=E('div',null,'mdetail');det.id='dash-month-detail';A(det,{'aria-live':'polite'});
-  const hd=E('div',null,'mhead');hd.append(E('h4',it.span+' · '+it.term+' 구간'));
-  const nav=E('div',null,'mnav');
-  const prevY=vm.years.indexOf(S.year)>0&&vm.months(vm.years[vm.years.indexOf(S.year)-1])?vm.years[vm.years.indexOf(S.year)-1]:null,nextY=vm.years.indexOf(S.year)>=0&&vm.years.indexOf(S.year)<vm.years.length-1&&vm.months(vm.years[vm.years.indexOf(S.year)+1])?vm.years[vm.years.indexOf(S.year)+1]:null;
-  const pv=E('button',MS.idx===0&&prevY?'◀ '+prevY+'년 마지막 달':'◀ 이전 달','navbtn');pv.type='button';pv.disabled=MS.idx===0&&!prevY;pv.onclick=()=>{if(MS.idx===0){if(prevY&&goYear){MS.pending='last';goYear(prevY)}}else{MS.idx--;fillMonths(vm,S,root,sync,goYear);if(sync)sync()}};
-  const nx=E('button',MS.idx===items.length-1&&nextY?nextY+'년 첫 달 ▶':'다음 달 ▶','navbtn');nx.type='button';nx.disabled=MS.idx===items.length-1&&!nextY;nx.onclick=()=>{if(MS.idx===items.length-1){if(nextY&&goYear){MS.pending='first';goYear(nextY)}}else{MS.idx++;fillMonths(vm,S,root,sync,goYear);if(sync)sync()}};
-  nav.append(pv,nx);hd.append(nav);det.append(hd);
-  const kv=(k,v)=>{const d=E('div',null,'mrow');d.append(E('b',k,'mk'),E('span',v,'mv'));det.append(d)};
-  kv('적용 기간',it.span+'(날짜 단위)'+(it.term_at?' · '+it.term+' 절입: '+Number(it.term_at.slice(0,2))+'월 '+Number(it.term_at.slice(3,5))+'일 '+it.term_at.slice(6):' · 이 구간은 전해 '+it.term+' 절입에서 이어집니다'));
-  (it.notes||[]).forEach(t=>kv('경계',t));
-  kv('이 달의 기운',it.pillar_ko+'월 — 위 글자는 '+it.stem_el+', 아래 글자는 '+it.branch_el+' 기운입니다. 위 글자는 나에게 ‘'+it.god+'’으로 작용합니다.');
-  const rl=(it.relations||[]);
-  if(rl.length){const d=E('div',null,'mrow');d.append(E('b','타고난 사주와의 관계','mk'));const ul=E('ul',null,'mv');rl.forEach(x=>ul.append(E('li',(x.where?x.where+': ':'')+x.kind+' 관계'+(x.reference?' (참고용)':''))));d.append(ul);det.append(d)}
-  else kv('타고난 사주와의 관계','새로 생기는 부딪힘·합이 확인되지 않았습니다.');
-  const ch=it.changes||{},names=Object.keys(ch).filter(k=>S.domain==='overall'||k===S.domain);
-  if(names.length){const d=E('div',null,'mrow');d.append(E('b','달라지는 점'+(S.domain!=='overall'?'('+dn+')':''),'mk'));const ul=E('ul',null,'mv');
-    const by={};names.forEach(k=>{const nm=(vm.domains.find(z=>z.domain===k)||{}).name||k;ch[k].forEach(c=>{(by[c.text]=by[c.text]||[]).push(nm)})});
-    Object.keys(by).forEach(t=>ul.append(E('li',t+(S.domain==='overall'?' — '+by[t].join('·')+' 관련':''))));d.append(ul);det.append(d)}
-  else kv('달라지는 점',S.domain==='overall'?'대운·세운에 이 달의 기운을 더해도 달라지는 구조가 확인되지 않았습니다.':dn+' 관련해서 달라지는 구조가 확인되지 않았습니다.');
-  det.append(E('p',mo.withheld,'small muted mwith'));
-  det.append(E('p','‘달라지는 점’은 그 달 기운이 더해질 때 구조가 더해지거나 커지는지만 보여 줍니다. 좋은 달·나쁜 달을 뜻하지 않으며 점수나 순위가 아닙니다. 월운 해석은 고전과 대조하지 않은 구현 규약입니다.','small muted'));
-  body.append(det)}
+  h.textContent=(S.year!==null&&S.year!==undefined?S.year+'년 ':'')+'시기별 상세 해설';
+  const mo=vm.months(S.year);
+  if(!mo){ex.textContent='';sec.dataset.state='none';
+    body.append(E('p','이 상담에는 월별 흐름이 들어 있지 않습니다. 월별 흐름이 생기기 전에 저장한 상담이거나, 1901~2049년 범위 밖의 해입니다. 다시 분석하면 월별 흐름을 볼 수 있습니다.','sheet-none small'));return}
+  sec.dataset.state='ok';
+  const items=mo.items;
+  if(MS.year!==S.year){const keep=MS.keepMonth;MS.keepMonth=null;MS.year=S.year;MS.open=false;MS.idx=0;
+    if(keep){const k=items.findIndex(x=>x.from<=keep&&keep<=x.to);if(k>=0){MS.idx=k;MS.open=true}}}
+  if(MS.idx>=items.length)MS.idx=0;
+  ex.textContent='양력 1월부터 12월까지를 절기(절입) 기준 구간으로 나누어 모두 펼쳤습니다. 한 달 안에 구간이 둘 이상이면 날짜별로 따로 적었고, 날짜는 그 달 안에서 실제로 적용되는 기간입니다. 선택한 분야('+dn+')의 변화와, 분야와 상관없이 함께 읽을 사주 관계를 나란히 두었습니다.';
+  const head=E('div',null,'ps-grid-head');head.setAttribute('aria-hidden','true');   // 눈으로 보는 열 이름(각 칸에는 읽어 주는 이름이 따로 있다)
+  ['월','적용 날짜','선택 분야('+dn+')의 상세 변화','함께 읽을 사주 관계'].forEach(t=>head.append(E('span',t)));
+  const wr=E('div',null,'ps-sheet');wr.append(head);
+  const lab=t=>E('span',t,'ps-lab');
+  sheetMonths(items,S.year).forEach(M=>{
+    const mt=E('article',null,'ps-month');mt.dataset.month=String(M.month);mt.setAttribute('aria-labelledby','ps-m'+M.month);
+    const t=E('h3',null,'ps-month-title');t.id='ps-m'+M.month;t.append(E('strong',M.month+'월'));mt.append(t);
+    const ps=E('div',null,'ps-periods');
+    M.parts.forEach(p=>{const it=p.item,row=E('div',null,'ps-period'+(MS.open&&MS.idx===p.idx?' sel':''));row.dataset.from=p.from;row.dataset.to=p.to;row.dataset.item=String(p.idx);
+      /* 적용 날짜 */
+      const dt=E('div',null,'ps-date');dt.append(lab('적용 날짜'),E('strong',p.from===p.to?mdText(p.from):mdText(p.from)+' ~ '+mdText(p.to)));
+      const carry=p.from===it.from&&!it.term_at&&it.carry_in;   // 전해에서 이어져 이 해의 1월 1일에 시작하는 구간
+      dt.append(E('span',carry?it.term+' 구간 중 이 해에 속하는 부분(앞선 절입에서 이어짐)':(p.cut?it.term+' 구간 중 '+M.month+'월에 적용되는 부분(원래 구간 '+it.span+')':it.term+' 구간 전체'),'ps-sub'));
+      if(p.from===it.from){
+        if(it.term_at)dt.append(E('span',it.term+' 절입: '+Number(it.term_at.slice(0,2))+'월 '+Number(it.term_at.slice(3,5))+'일 '+it.term_at.slice(6),'ps-sub'));
+        (it.notes||[]).forEach(n=>dt.append(E('span',n,'ps-sub ps-note')))}
+      else dt.append(E('span','앞 달에서 이어지는 같은 구간입니다.','ps-sub'));
+      /* 선택 분야의 상세 변화 */
+      const ch=E('div',null,'ps-prose');ch.append(lab(dn+'의 상세 변화'));
+      const c=it.changes||{},names=Object.keys(c).filter(k=>S.domain==='overall'||k===S.domain);
+      if(names.length){const by={};names.forEach(k=>{const nm=(vm.domains.find(z=>z.domain===k)||{}).name||k;c[k].forEach(x=>{(by[x.text]=by[x.text]||[]).push(nm)})});
+        const ul=E('ul',null,'ps-list');Object.keys(by).forEach(tx=>ul.append(E('li',tx+(S.domain==='overall'?' — '+by[tx].join('·')+' 관련':''))));ch.append(ul)}
+      else ch.append(E('p',S.domain==='overall'?'이 구간의 기운을 더해도 달라지는 구조가 확인되지 않았습니다.':dn+' 관련해서 달라지는 구조가 확인되지 않았습니다.','ps-empty'));
+      /* 함께 읽을 사주 관계(분야와 무관한 공통 사실 — 월별 길흉 판정이 아니다) */
+      const rl=E('div',null,'ps-rel');rl.append(lab('함께 읽을 사주 관계'));
+      rl.append(E('p',it.pillar_ko+'월 — 위 글자는 '+it.stem_el+', 아래 글자는 '+it.branch_el+' 기운입니다. 위 글자는 나에게 ‘'+it.god+'’으로 작용합니다.','ps-gi'));
+      const rels=it.relations||[];
+      if(rels.length){const ul=E('ul',null,'ps-list');rels.forEach(x=>ul.append(E('li',(x.where?x.where+': ':'')+x.kind+' 관계'+(x.reference?' (참고용)':''))));rl.append(E('p','타고난 사주와의 관계','ps-mini'),ul)}
+      else rl.append(E('p','타고난 사주와 새로 생기는 부딪힘·합이 확인되지 않았습니다.','ps-empty'));
+      const on=MS.open&&MS.idx===p.idx;
+      const ask=E('button',on?'이 구간 질문 선택됨(누르면 해제)':'이 구간으로 질문하기','ps-ask');ask.type='button';A(ask,{'aria-pressed':String(on)});
+      ask.onclick=()=>{if(MS.open&&MS.idx===p.idx)MS.open=false;else{MS.open=true;MS.idx=p.idx}fillSheet(vm,S,root,sync);if(sync)sync();const nb=root.querySelector('.ps-period[data-item="'+p.idx+'"][data-from="'+p.from+'"] .ps-ask');if(nb)nb.focus()};
+      rl.append(ask);
+      row.append(dt,ch,rl);ps.append(row)});
+    mt.append(ps);wr.append(mt)});
+  body.append(wr);
+  body.append(E('p',mo.withheld+' 월별 행동 해설도 제공하지 않습니다. 월운 해석은 고전과 대조하지 않은 구현 규약이며, 달라지는 점은 그 구간의 기운이 더해질 때 구조가 더해지거나 커지는지만 보여 줍니다(점수·순위가 아닙니다).','small muted mwith'))}
 
 /* ---------- D 분야별 해석 ---------- */
+/* 분야·연도 선택(연도 풀이 맨 위): 선택 상자 둘. 바꾸면 아래 모든 내용이 같은 해·분야로 갱신된다 */
+function sheetControls(vm,S,sel){
+  const w=E('section',null,'ps-controls');w.setAttribute('aria-label','분야와 연도 선택');
+  const mk=(txt,id,opts,on)=>{const l=E('label');l.append(E('span',txt));const s0=E('select');s0.id=id;opts.forEach(([v,t])=>{const o=E('option',t);o.value=String(v);s0.append(o)});s0.onchange=()=>on(s0.value);l.append(s0);return l};
+  w.append(mk('분야','dash-dom-select',vm.domains.map(d=>[d.domain,d.name]),v=>sel({domain:v})),mk('연도','dash-year-select',vm.years.map(y=>[y,y+'년']),v=>sel({year:Number(v)})));
+  return w}
+/* 연간 상세 해설(본문·생각해 볼 점·반대 근거·판단 근거를 접지 않고 그대로 보인다) */
 function domains(vm,S,sel){
   const sec=E('section',null,'dash-domains');sec.setAttribute('aria-labelledby','h-dom');
-  const h=E('h2','분야별 해석');h.id='h-dom';sec.append(h);
+  const h=E('h2','분야별 연간 상세 해설');h.id='h-dom';sec.append(h);
   const sub=E('p',null,'dom-sub');sub.id='dash-dom-sub';sec.append(sub);
-  const tabs=E('div',null,'dtabs');A(tabs,{role:'tablist','aria-label':'분야 선택'});
-  vm.domains.forEach(d=>{const b=E('button',null,'dtab');b.type='button';b.id='dtab-'+d.domain;b.dataset.domain=d.domain;A(b,{role:'tab','aria-controls':'dash-dom-panel'});b.append(E('span',d.name,'dn'),E('span','','dsym'));b.onclick=()=>sel({domain:d.domain});
-    b.onkeydown=ev=>{const k=ev.key,all=[...tabs.querySelectorAll('.dtab')],i=all.indexOf(b);let j=null;if(k==='ArrowRight')j=(i+1)%all.length;else if(k==='ArrowLeft')j=(i-1+all.length)%all.length;else if(k==='Home')j=0;else if(k==='End')j=all.length-1;if(j!==null){ev.preventDefault();all[j].focus();sel({domain:all[j].dataset.domain})}};tabs.append(b)});
-  sec.append(tabs);
-  const pn=E('div',null,'dpanel');pn.id='dash-dom-panel';A(pn,{role:'tabpanel','aria-live':'polite'});sec.append(pn);return sec}
+  const pn=E('div',null,'dpanel');pn.id='dash-dom-panel';A(pn,{'aria-live':'polite'});sec.append(pn);return sec}
 
 function fillDomain(vm,S,root){
   const pn=root.querySelector('#dash-dom-panel');if(!pn)return;pn.textContent='';
-  const sub=root.querySelector('#dash-dom-sub');if(sub)sub.textContent=(S.year!==null&&S.year!==undefined?S.year+'년 기준 · ':'')+'분야 탭을 눌러 바꿔 보세요. 연도는 아래 ‘시기별 흐름’에서 고를 수 있습니다.';
-  root.querySelectorAll('.dtab').forEach(b=>{const on=b.dataset.domain===S.domain;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;const blk=vm.block(S.year,b.dataset.domain),m=blk?tv(blk.tone):null;b.querySelector('.dsym').textContent=m?m[0]:''});
+  const sub=root.querySelector('#dash-dom-sub');if(sub)sub.textContent=(S.year!==null&&S.year!==undefined?S.year+'년 · ':'')+((vm.domains.find(d=>d.domain===S.domain)||{}).name||'')+' — 위 선택 상자에서 분야와 연도를 바꾸면 이 내용이 함께 바뀝니다.';
+  const ds=root.querySelector('#dash-dom-select'),ys=root.querySelector('#dash-year-select');   // 선택 상자를 지금 선택과 맞추고, 분야마다 그 해의 판정을 글자로 덧붙인다
+  if(ds){ds.value=S.domain;[...ds.options].forEach(o=>{const blk=vm.block(S.year,o.value),m=blk?tv(blk.tone):null,nm=(vm.domains.find(d=>d.domain===o.value)||{}).name||o.value;o.textContent=nm+(m&&o.value!=='overall'?' · '+m[0]+' '+m[1]:'')})}
+  if(ys&&S.year!==null&&S.year!==undefined)ys.value=String(S.year);
   const b=vm.block(S.year,S.domain);if(!b){pn.append(E('p','이 분야·연도의 해석이 없습니다.','muted'));return}
   const m=tv(b.tone);
   pn.setAttribute('aria-labelledby','dtab-'+S.domain);
@@ -418,18 +435,17 @@ function fillDomain(vm,S,root){
   const sp=(b.story_parts&&b.story_parts.length)?b.story_parts:null;
   const groups=arr=>{const order=[],by={};arr.forEach(pt=>{const t=TITLES[pt.kind]||'해석';if(!by[t]){by[t]={title:t,caution:!!CAUTION[pt.kind],texts:[]};order.push(by[t])}by[t].texts.push(pt.text)});return order};
   const secEl=g=>{const sc=E('section',null,'dp-topic'+(g.caution?' caution':''));sc.append(E('h4',g.title));g.texts.forEach(x=>sc.append(E('p',x,'dp-story')));return sc};
-  const visP=[],foldP=[];
-  if(sp)sp.forEach(pt=>{if(pt.kind==='counter')return;(SHOW[pt.kind]&&dice(pt.text,sumText)<0.55?visP:foldP).push(pt)});   // 다른 견해(counter)는 아래 ‘상반되는 근거와 한계’에 있다
+  const visP=[];
+  if(sp)sp.forEach(pt=>{if(pt.kind==='counter')return;visP.push(pt)});   // 주제별 해석은 접지 않고 모두 보인다. 다른 견해(counter)는 아래 ‘상반되는 근거와 한계’에 있다
   const leftover=sp?(b.story||[]).filter(t=>!sp.some(pt=>pt.text===t)):(b.story||[]);
   pn.dataset.deduped='0';pn.dataset.dropkeys='';
   const topics=E('div',null,'dp-topics');
   groups(visP).forEach(g=>topics.append(secEl(g)));
   if((b.think||[]).length&&!(S.domain==='overall'&&root.querySelector('#dash-year-panel .yp-think'))){const sc=E('section',null,'dp-topic dp-think');sc.append(E('h4','현실에서 생각해 볼 점'));const ul=E('ul');b.think.forEach(t=>ul.append(E('li',t)));sc.append(ul);topics.append(sc)}
-  if(foldP.length){const fg=groups(foldP),fd=E('details',null,'fold dp-fold');const fsm=E('summary');fsm.append(E('b','나머지 주제 보기'),E('span','  '+fg.map(g=>g.title).filter((t,i,ar)=>ar.indexOf(t)===i).join(' · '),'sum-hint'));fd.append(fsm);fg.forEach(g=>fd.append(secEl(g)));topics.append(fd)}
   if(topics.childElementCount)pn.append(topics);
   /* C 전체 해석과 근거(접힘): 위에서 다시 쓰지 않은 전체 해석 · 용어 설명 · 해석 근거 · 상반되는 근거와 한계 */
   const w=b.why||{},cnt=[].concat(b.counter||[]).filter(Boolean);
-  const c=E('details',null,'fold dp-more');const sm=E('summary');sm.append(E('b','전체 해석과 근거 보기'),E('span','  남은 해석 · 해석 근거 · 상반되는 근거와 한계','sum-hint'));c.append(sm);
+  const c=E('section',null,'dp-more');c.append(E('h3','전체 해석과 근거'));   // 남은 해석 · 해석 근거 · 상반되는 근거와 한계(접지 않는다)
   const sect=(title,items,cls)=>{const arr=items.filter(Boolean);if(!arr.length)return;const d=E('div',null,'dp-src '+(cls||''));d.append(E('h4',title));arr.forEach(t=>d.append(E('p',t,'dp-story')));c.append(d)};
   sect('전체 해석',[f2rest].concat(leftover));
   if(sp)c.append(E('p','주제별 해석에 나온 문장은 여기서 다시 쓰지 않았습니다.','small muted'));
@@ -458,7 +474,7 @@ function build(a){
     root.querySelectorAll('.dgrid th[data-year]').forEach(th=>th.classList.toggle('selcol',Number(th.dataset.year)===S.year));
     root.querySelectorAll('.dgrid td').forEach(td=>{const on=Number(td.dataset.year)===S.year;td.classList.toggle('selcol',on);td.classList.toggle('selcell',on&&td.dataset.domain===S.domain)});
     root.querySelectorAll('.dgrid .cell').forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.year)===S.year&&c.dataset.domain===S.domain)));
-    fillHero(vm,S,root);fillChanges(vm,S,root);fillYearPanel(vm,S,root,sel);fillMonths(vm,S,root,syncCtx,y=>sel({year:y}));fillDomain(vm,S,root);
+    fillHero(vm,S,root);fillChanges(vm,S,root);fillYearPanel(vm,S,root,sel);fillSheet(vm,S,root,syncCtx);fillDomain(vm,S,root);
     if(p.scroll)scrollToDomains(root);
     if(started&&window.MingliMotion){if(S.year!==prevYear){window.MingliMotion.panel(root.querySelector('.hero-head'));window.MingliMotion.panel(root.querySelector('.concl-text'));window.MingliMotion.panel(root.querySelector('.chg-list'))}if(S.year!==prevYear||S.domain!==prevDomain)window.MingliMotion.panel(root.querySelector('#dash-dom-panel'))}
     const viewChanged=started&&prevView!==S.view,yearChanged=started&&pyear!==S.year;
@@ -611,6 +627,7 @@ function build(a){
     if(!bn.hidden){const a2=E('a','올해('+ty+'년)로 돌아가기');a2.href=hashOf(S.view==='home'?'home':'year',ty);bn.append(E('span','지금('+ty+'년)이 아닌 해를 보고 있습니다. '),a2)}
     const td=root.querySelector('#dash-today');if(td){const inR=ty>=1901&&ty<=2049;td.hidden=!inR;const same=y===ty;td.disabled=same;td.textContent=same?'올해':'올해로';if(same)td.setAttribute('aria-current','true');else td.removeAttribute('aria-current');td.onclick=()=>goTo({view:S.view==='basis'?'year':S.view,year:ty,domain:null})}
     const nt=root.querySelector('.ctx-note');nt.textContent=note;nt.hidden=!note;   // 분석 기간을 조정했으면 알린다
+    const hm=root.querySelector('.hero-more');if(hm&&S.view==='year')hm.open=true;
     const ff=root.querySelector('.dash-flowfold');if(ff&&ff.dataset.v!==S.view){ff.dataset.v=S.view;ff.open=S.view!=='home'}
     const bs=root.querySelector('.basis-saju');if(bs){if(S.view==='basis'){if(!bs.childElementCount)fillSaju(bs)}else bs.textContent=''}
     const ev=root.querySelector('#dash-evidence');if(ev&&S.view==='basis')ev.open=true;
@@ -645,11 +662,11 @@ function build(a){
     const cx=document.getElementById('ctxline');if(cx)cx.textContent='지금 보고 있는 것: '+(S.year?S.year+'년 · ':'')+(it?it.span+' ('+it.term+' 구간) · ':'')+nm;
     if(typeof window.MingliChips==='function')window.MingliChips(a,window.MingliSel);
   }
-  root.append(controlBar(vm),viewNav(),ctxBar(),hero(vm),homeLinks(),changes(vm),domains(vm,S,sel),flowFold(vm,S,sel),basisHead(),basisSaju(),evidence(vm),lifeSection());
+  root.append(controlBar(vm),viewNav(),ctxBar(),sheetControls(vm,S,sel),hero(vm),homeLinks(),changes(vm),sheetSection(),domains(vm,S,sel),flowFold(vm,S,sel),basisHead(),basisSaju(),evidence(vm),lifeSection());
   sel({});
   return root}
 
-window.MingliDash={build,buildVM,tv:tv,ageText};   // ageText: 점검용
+window.MingliDash={build,buildVM,tv:tv,ageText,sheetMonths};   // ageText: 점검용
 /* 뒤로 가기·앞으로 가기·주소 직접 변경: 현재 결과 화면이 경로를 적용한다(범위 밖 연도는 다시 분석) */
 window.addEventListener('hashchange',()=>{if(window.MingliRoute&&document.getElementById('dash'))window.MingliRoute.apply()});
 /* 새로고침 뒤: 결과는 저장하지 않으므로 입력 화면이 나온다. 주소의 연도를 입력란에 미리 채워, 다시 분석하면 같은 해로 돌아오게 한다(출생 정보는 주소에 없다) */

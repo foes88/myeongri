@@ -26,9 +26,8 @@ def test_hero_is_one_sentence_plus_a_short_helper_and_the_full_original_is_one_c
     lead, sub = p.inner_text(".concl-text"), p.inner_text(".hero-sub")
     assert n_sent(lead) == 1 and n_sent(sub) <= 1 and norm(lead) in norm(head) and norm(sub) in norm(head)                  # 새 문장을 만들지 않는다(원문의 앞 두 문장)
     assert p.evaluate("(()=>{const e=document.querySelector('.hero-sub');return e.scrollHeight<=e.clientHeight+1})()")      # 보조 설명은 두 줄 이내에 모두 들어온다
-    assert p.evaluate("document.querySelector('.hero-more').open") is False
-    p.click(".hero-more summary")
-    assert norm(head) in norm(p.inner_text(".hero-extra"))                                                                 # 핵심 해석 전문(원문 그대로)
+    assert p.evaluate("document.querySelector('.hero-more').open") is True and not p.locator(".hero-more > summary").is_visible()   # v12: 연도 풀이에서는 전문을 접지 않고 그대로 보인다(추가 클릭 없음)
+    assert norm(lead) + norm(sub) == norm(head)                                                                            # 핵심 해석 전문(원문 그대로)이 위 두 문장에 빠짐없이 있다(같은 글을 되풀이하지 않는다)
     ctx.close()
 
 
@@ -60,12 +59,12 @@ def test_changes_are_three_items_of_title_plus_one_sentence_and_summaries_are_ex
     ctx.close()
 
 
-def test_domain_panel_has_summary_then_topics_then_a_folded_source_area(browser, one):
+def test_domain_panel_has_summary_then_topics_then_an_open_source_area(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
     settle(p)
     for dom in ("overall", "wealth", "career"):
-        p.locator(f"#verdict .dtab[data-domain={dom}]").click()
+        p.select_option("#dash-dom-select", dom)
         if p.locator("#dash-dom-panel .dp-headline").count():
             head = p.inner_text("#dash-dom-panel .dp-headline")
             assert head and n_sent(head) <= 2                                                                               # A: 핵심 요약 최대 2문장
@@ -78,9 +77,8 @@ def test_domain_panel_has_summary_then_topics_then_a_folded_source_area(browser,
             assert t.locator("h4").count() == 1 and len(t.locator("h4").inner_text()) >= 4
             body = " ".join(x.inner_text() for x in t.locator("p, li").all())
             assert 1 <= n_sent(body) <= 5
-        assert p.locator("#dash-dom-panel .dp-more").evaluate("e=>e.open") is False                                         # C: 원문과 근거는 접힘
-        assert "전체 해석과 근거 보기" in p.locator("#dash-dom-panel .dp-more > summary").text_content()
-        p.locator("#dash-dom-panel .dp-more > summary").click()
+        assert p.locator("#dash-dom-panel .dp-more").is_visible() and p.locator("#dash-dom-panel .dp-more").evaluate("e=>e.tagName") == "SECTION"   # C: v12 원문과 근거는 접지 않고 보인다
+        assert p.inner_text("#dash-dom-panel .dp-more > h3") == "전체 해석과 근거"
         heads = p.evaluate("[...document.querySelectorAll('#dash-dom-panel .dp-more .dp-src h4')].map(h=>h.textContent)")
         assert heads and set(heads) <= {"전체 해석", "명리 용어 설명", "해석 근거", "상반되는 근거와 한계"}                      # 비어 있는 항목은 만들지 않는다
     ctx.close()
@@ -91,7 +89,7 @@ def test_flow_legend_status_and_evidence_are_folded_and_key_years_come_first(bro
     analyze(p)
     settle(p)
     assert p.locator(".legend-fold").evaluate("e=>e.open") is False and not p.locator(".dlegend").is_visible()               # 범례·긴 안내는 접힘
-    assert p.locator("#dash-months-body").evaluate("e=>e.hidden") is True                                                    # 월별 상세 접힘
+    assert p.locator(".dash-sheet .ps-period").first.is_visible()                                                            # v12: 월별 상세는 접지 않고 모두 펼쳐 둔다(추가 클릭 없이 읽는다)
     assert p.locator("#status details").evaluate("e=>e.open") is False and "계산 상태" in p.inner_text("#status summary")     # 계산 상태는 한 줄 요약 + 접힘
     assert p.locator("#dash-evidence").evaluate("e=>e.open") is False
     keys = p.locator(".key-years .keyyear")
@@ -121,9 +119,13 @@ def test_question_is_reachable_from_the_first_screen_and_sits_before_save_and_st
 
 
 def test_visible_text_volume_stays_low_by_default(browser, one):
-    """기본 화면(접힘 상태)에 보이는 글자 수가 늘지 않게 하는 상한(합성 5년 기준 측정값 1,200자 수준에 여유)."""
+    """홈 화면에 보이는 글자 수가 늘지 않게 하는 상한(합성 5년 기준 측정값 1,200자 수준에 여유).
+    v12 개편: 연도 풀이는 상세 해설을 모두 펼치는 화면이라 이 상한 대상이 아니다(홈에만 적용)."""
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
+    settle(p)
+    p.evaluate("location.hash='#/home/2027'")
+    p.wait_for_function("(document.getElementById('dash')||{dataset:{}}).dataset.view==='home'")
     settle(p)
     n = p.evaluate("""()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let t=0,n;while(n=w.nextNode()){const e=n.parentElement;if(!e||!e.checkVisibility())continue;t+=n.textContent.replace(/\\s+/g,'').length}return t}""")
     assert n <= 1900, n                                                                                                    # v11.3: 주제별 해석이 기본으로 보이므로 상한을 1,900자로(측정값은 docs/41)

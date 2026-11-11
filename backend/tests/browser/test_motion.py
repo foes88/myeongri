@@ -75,7 +75,7 @@ def test_selection_changes_content_immediately_and_only_the_changed_panel_transi
     assert p.evaluate(LEFTOVER) == 0
     # 같은 연도에서 분야만 바꾸면 해 패널은 전환하지 않는다
     p.evaluate("window.__yp = document.querySelector('.concl-text')")
-    p.locator("#verdict .dtab[data-domain=wealth]").click()
+    p.select_option("#dash-dom-select", "wealth")
     assert p.evaluate("window.__yp.getAnimations().length===0 && window.__yp.style.opacity===''")
     assert p.inner_text("#dash-dom-panel .dp-head h3") == "재물운"
     ctx.close()
@@ -106,7 +106,7 @@ def test_page_is_complete_when_the_motion_library_fails_to_load(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440", block="**/vendor/motion-*.js")
     assert p.evaluate("typeof Motion") == "undefined" and p.evaluate("MingliMotion.enabled()") is False
     analyze(p)
-    assert p.locator("#verdict .tl-node").count() == 5 and p.locator("#verdict .dtab").count() == 5
+    assert p.locator("#verdict .tl-node").count() == 5 and p.locator("#dash-dom-select option").count() == 5
     assert p.evaluate(LEFTOVER) == 0 and p.inner_text("#h-concl") == "2027년의 흐름"
     assert not [c for c in console if "PAGEERROR" in c]                                                              # 로드 실패가 오류로 번지지 않는다
     ctx.close()
@@ -207,9 +207,9 @@ def test_changes_section_shows_existing_changes_and_the_domain_judgement_summary
     assert p.inner_text("#h-chg") == "2027년의 주요 변화"
     tones = p.inner_text(".chg-tones")
     assert "분야별 판정 요약" in tones and "종합운" in tones and any(w in tones for w in ("기회", "주의", "양면", "안정", "근거 부족", "변화 없음"))   # 기존 판정을 기호+글자로 요약
-    p.locator("#verdict .dtab[data-domain=career]").click()
+    p.select_option("#dash-dom-select", "career")
     assert p.inner_text("#dash-dom-panel .dp-head h3") == "직업·승진운"
-    assert p.locator("#verdict .dtab[aria-selected=true]").count() == 1
+    assert p.input_value("#dash-dom-select") == "career"
     ctx.close()
 
 
@@ -218,8 +218,7 @@ def test_hero_leads_with_the_year_and_the_detail_fold_has_the_full_year_reading(
     analyze(p)
     settle(p)
     assert p.inner_text("#h-concl") == "2027년의 흐름" and p.locator(".concl-text").inner_text().startswith("2027년")  # 첫 화면의 답: 이 해는 어떤 해인가
-    assert p.locator(".hero-more").evaluate("e=>e.open") is False and "자세한 해석 보기" in p.inner_text(".hero-more summary")
-    p.click(".hero-more summary")
+    assert p.locator(".hero-more").evaluate("e=>e.open") is True and not p.locator(".hero-more summary").is_visible()   # v12: 연도 풀이에서는 해의 전체 해석을 접지 않는다
     heads = p.evaluate("[...document.querySelectorAll('#dash-year-panel h4')].map(h=>h.textContent)")
     assert "자세한 풀이" in heads
     txt = p.inner_text("#dash-year-panel")
@@ -227,44 +226,30 @@ def test_hero_leads_with_the_year_and_the_detail_fold_has_the_full_year_reading(
     ctx.close()
 
 
-def test_monthly_flow_toggle_select_navigate_and_withheld_notice(browser, one):
+def test_sheet_shows_every_month_without_toggle_and_states_what_is_withheld(browser, one):
+    # v12 개편: 월별 흐름은 접힘·선택·이전/다음 달 이동 없이 1~12월을 모두 펼친다(같은 검증 의도: 12개월, 절입, 판정 유보 명시, 기호 없음, 입춘 경계 안내)
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
     settle(p)
-    assert p.is_visible("#dash-months-toggle") and not p.is_visible("#dash-months-body")                            # 기본은 접힘
-    p.click("#dash-months-toggle")
-    p.wait_for_selector("#dash-months-body .mcell")
-    n = p.locator("#dash-months-body .mcell").count()
-    assert 12 <= n <= 14                                                                                             # 12개월(+이어지는 구간·큰 흐름 교체 분할)
-    assert p.locator("#dash-months-body .mcell[aria-pressed=true]").count() == 1
-    assert "선택됨" in p.inner_text("#dash-months-body .mcell[aria-pressed=true]")                                  # 선택 상태는 글자로도 구분
-    d = p.inner_text("#dash-month-detail")
-    assert "적용 기간" in d and "절입" in d and "이 달의 기운" in d and "타고난 사주와의 관계" in d
-    assert "좋고 나쁨을 가르는 판정은 하지 않습니다" in d                                                          # 월별 방향 판정 유보 명시
-    assert not any(sym in d for sym in "▲▽◆") and "▲" not in p.inner_text("#dash-months-body")                         # 월별에는 기회·주의 판정 기호가 없다
-    first = p.inner_text("#dash-month-detail .mhead h4")
-    p.click("#dash-month-detail .mnav .navbtn >> text=다음 달")
-    assert p.inner_text("#dash-month-detail .mhead h4") != first
-    p.locator("#dash-months-body .mcell").nth(1).click()
-    assert p.locator("#dash-months-body .mcell[aria-pressed=true]").count() == 1
-    ip = p.locator("#dash-months-body .mcell", has_text="입춘")
-    ip.first.click()
-    assert "입춘부터 그해의 기운이 적용됩니다" in p.inner_text("#dash-month-detail")
+    assert p.locator(".dash-sheet [aria-expanded]").count() == 0 and p.locator(".dash-sheet .ps-month:visible").count() == 12
+    n = p.locator(".dash-sheet .ps-period").count()
+    assert 12 <= n <= 28                                                                                             # 12개월(+구간·큰 흐름 교체 분할)
+    d = p.inner_text(".dash-sheet")
+    assert "절입" in d and "함께 읽을 사주 관계" in d and "타고난 사주와의 관계" in d
+    assert "좋고 나쁨을 가르는 판정은 하지 않습니다" in d and "월별 행동 해설도 제공하지 않습니다" in d               # 월별 방향 판정·행동 해설 유보 명시
+    assert not any(sym in d for sym in "▲▽◆")                                                                        # 월별에는 기회·주의 판정 기호가 없다
+    assert p.locator(".dash-sheet .ps-note", has_text="입춘부터 그해의 기운이 적용됩니다").count() >= 1
     assert not p.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
     ctx.close()
 
 
-def test_monthly_flow_follows_year_selection_and_domain(browser, one):
+def test_sheet_follows_year_selection_and_domain(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "360")
     analyze(p)
     settle(p)
-    p.click("#dash-months-toggle")
-    p.wait_for_selector("#dash-months-body .mcell")
     assert not p.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
-    y1 = p.inner_text("#dash-months-body .mcell >> nth=0")
     p.locator("#verdict .tl-node[data-year='2029']").click()
-    p.wait_for_function("document.querySelector('#h-months') && document.querySelector('#dash-months-body .mcell')")
-    assert p.get_attribute("#dash-months-body .mgrid", "aria-label").startswith("2029")                              # 선택한 해의 월
-    p.locator("#verdict .dtab[data-domain=wealth]").click()
-    assert "재물운" in p.inner_text("#dash-month-detail") or "달라지는" in p.inner_text("#dash-month-detail")
+    p.wait_for_function("document.querySelector('.sheet-h').textContent==='2029년 시기별 상세 해설'")                 # 선택한 해의 월
+    p.select_option("#dash-dom-select", "wealth")
+    assert p.locator(".dash-sheet .ps-prose .ps-lab").first.text_content() == "재물운의 상세 변화"
     ctx.close()

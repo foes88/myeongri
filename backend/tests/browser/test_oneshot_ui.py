@@ -393,18 +393,18 @@ def test_user_screen_and_api_expose_no_internal_information(browser, one):
     assert_verdict_layout(p)
     open_year(p)   # v12: 분야 탭은 연도 풀이 화면에 있다
     # 분야 탭 순서: 종합운이 먼저. 선택한 분야는 결론 → 쉬운 설명 → 현실에서 생각해 볼 점 순서
-    names = p.eval_on_selector_all("#verdict .dtab .dn", "els=>els.map(e=>e.textContent)")
+    names = p.eval_on_selector_all("#dash-dom-select option", "els=>els.map(e=>e.textContent.split(' · ')[0])")
     assert names == ["종합운", "재물운", "직업·승진운"]
     # 분야마다 이유 보기(쉬운 말)를 펼쳐도 전문 용어·번호가 없다
     for i in range(3):
-        p.locator("#verdict .dtab").nth(i).click()
+        p.select_option("#dash-dom-select", index=i)
         order = p.evaluate("[...document.querySelector('#dash-dom-panel').children].map(c=>c.className||c.tagName)")
         deduped = p.evaluate("+document.querySelector('#dash-dom-panel').dataset.deduped")
         in_hero = p.evaluate("document.querySelector('#dash-dom-panel').dataset.headlineInHero") == "1"                                                     # 종합운은 위 핵심 결론에 같은 문장이 있으면 되풀이하지 않는다
-        assert order[0] == "dp-head" and (order[1].startswith("dp-headline") or in_hero) and order[-1] == "fold dp-more"             # 핵심 요약 → 주제별 해석 → 원문·근거(접힘)
-        p.locator("#dash-dom-panel .dp-more > summary").click()
+        assert order[0] == "dp-head" and (order[1].startswith("dp-headline") or in_hero) and order[-1] == "dp-more"             # 핵심 요약 → 주제별 해석 → 전체 해석·근거(v12: 접지 않고 그대로 보인다)
+        assert p.locator("#dash-dom-panel .dp-more").is_visible()
     assert_verdict_layout(p)
-    assert p.locator("#dash-dom-panel details[open]").count() == 1
+    assert p.locator("#dash-dom-panel details").count() == 0
     # 모바일 가독성: 가로 넘침 없고 핵심 결론이 360px 첫 화면(800px) 안에 온전히 보인다
     assert p.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
     p.evaluate("window.scrollTo(0,0)")
@@ -433,7 +433,7 @@ def test_v83_one_five_ten_year_views_and_year_comparison(browser, one, size):
     p.click("#submitb")
     p.wait_for_selector("#verdict .dash-conclusion .concl-text", timeout=60000)
     assert_verdict_layout(p)
-    assert p.locator("#verdict .dtab").count() == 3 and p.locator("#verdict .tl-node").count() == 0 and p.locator("#verdict .dgrid").count() == 0   # v11.1: 1년 보기에는 한 칸짜리 타임라인·비교표가 없다
+    assert p.locator("#dash-dom-select option").count() == 3 and p.locator("#verdict .tl-node").count() == 0 and p.locator("#verdict .dgrid").count() == 0   # v11.1: 1년 보기에는 한 칸짜리 타임라인·비교표가 없다
     # 5년
     p.click("#dash-to5")
     p.wait_for_function("document.querySelectorAll('#verdict .tl-node').length===5", timeout=60000)

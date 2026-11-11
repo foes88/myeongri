@@ -50,8 +50,8 @@ def test_change_cards_use_decorative_icons_with_text_titles_and_accordion_header
         assert ic.get_attribute("aria-hidden") == "true"                                                               # 아이콘은 장식
         title = cards.nth(i).locator("h3").inner_text().replace(ic.inner_text(), "").strip()
         assert len(title) >= 4                                                                                          # 의미는 글자 제목이 전달
-    assert "핵심 해석 전문" in p.locator(".hero-more > summary").text_content() and "자세한 풀이" in p.locator(".hero-more > summary").text_content()
-    p.locator("#verdict .dtab[data-domain=wealth]").click()
-    assert "해석" in p.locator("#dash-dom-panel .dp-more > summary").text_content() and "근거" in p.locator("#dash-dom-panel .dp-more > summary").text_content()
-    assert p.evaluate("document.querySelector('.hero-more').tagName") == "DETAILS"                                       # 네이티브 details: 펼침 상태가 보조기기에 전달되고 Enter/Space 로 열림
+    assert "핵심 해석 전문" in p.locator(".hero-more").text_content() and "자세한 풀이" in p.locator(".hero-more").text_content()   # v12: 접힘 머리글 대신 펼쳐진 내용이 곧 미리보기
+    p.select_option("#dash-dom-select", "wealth")
+    assert "해석" in p.locator("#dash-dom-panel .dp-more > h3").text_content() and "근거" in p.locator("#dash-dom-panel .dp-more > h3").text_content()
+    assert p.evaluate("document.querySelector('#dash-evidence').tagName") == "DETAILS"                                    # 남은 접힘(해석의 근거)은 네이티브 details: 펼침 상태가 보조기기에 전달되고 Enter/Space 로 열림
     ctx.close()

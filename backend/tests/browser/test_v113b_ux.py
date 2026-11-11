@@ -80,7 +80,7 @@ def test_each_original_sentence_appears_once_among_summary_topics_and_full_inter
     for y in (2027, 2029):
         p.locator(f"#verdict .tl-node[data-year='{y}']").click()
         for dom in ("overall", "wealth", "career"):
-            p.locator(f"#verdict .dtab[data-domain={dom}]").click()
+            p.select_option("#dash-dom-select", dom)
             b = next(x for x in v["detail"][str(y)]["blocks"] if x["domain"] == dom)
             body = norm(p.evaluate("document.getElementById('dash-dom-panel').textContent"))
             for pt in b["story_parts"]:
@@ -90,20 +90,15 @@ def test_each_original_sentence_appears_once_among_summary_topics_and_full_inter
     ctx.close()
 
 
-def test_only_important_topics_are_visible_by_default_and_no_empty_heading_is_made(browser, one):
+def test_every_topic_is_visible_without_folding_and_no_empty_heading_is_made(browser, one):
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
     settle(p)
     for dom in ("overall", "wealth", "career", "love_marriage", "family"):
-        p.locator(f"#verdict .dtab[data-domain={dom}]").click()
-        assert p.locator("#dash-dom-panel .dp-fold").count() in (0, 1)
-        if p.locator("#dash-dom-panel .dp-fold").count():
-            assert p.locator("#dash-dom-panel .dp-fold").evaluate("e=>e.open") is False                                      # 나머지 주제는 접힘
-            assert p.locator("#dash-dom-panel .dp-fold > summary .sum-hint").inner_text().strip()                           # 안에 무엇이 있는지 예고
+        p.select_option("#dash-dom-select", dom)
+        assert p.locator("#dash-dom-panel .dp-fold").count() == 0 and p.locator("#dash-dom-panel details").count() == 0       # v12: 주제별 해석을 접지 않는다
         for h in p.locator("#dash-dom-panel .dp-topics > .dp-topic").all():
             assert h.locator("p, li").count() >= 1                                                                         # 내용 없는 제목은 없다
-        vis = p.evaluate("[...document.querySelectorAll('#dash-dom-panel .dp-topics > .dp-topic:not(.dp-think) h4')].map(h=>h.textContent)")
-        assert set(vis) <= {"함께 고려할 점", "시기 참고"}
     ctx.close()
 
 
@@ -111,8 +106,8 @@ def test_folds_open_with_enter_and_space_and_wording_does_not_call_it_a_classica
     ctx, p, reqs, console = open_page(browser, one, "1440")
     analyze(p)
     settle(p)
-    p.locator("#verdict .dtab[data-domain=wealth]").click()
-    for sel in ("#dash-dom-panel .dp-fold", "#dash-dom-panel .dp-more", ".hero-more", "#dash-evidence"):
+    p.select_option("#dash-dom-select", "wealth")
+    for sel in ("#dash-evidence",):                                                                                          # v12: 남은 접힘은 해석의 근거 하나(나머지는 접지 않는다)
         if not p.locator(sel).count():
             continue
         summ = p.locator(f"{sel} > summary").first
@@ -124,5 +119,5 @@ def test_folds_open_with_enter_and_space_and_wording_does_not_call_it_a_classica
             assert p.locator(sel).first.evaluate("e=>e.open") is False, (sel, key)
     labels = p.evaluate("[...document.querySelectorAll('#dash summary, #dash h3, #dash h4')].map(e=>e.textContent).join(' | ')")
     assert "원문" not in labels                                                                                              # 제목·접힘 머리글에 ‘원문’을 쓰지 않는다(고전 원문으로 오해되므로 ‘전체 해석’)
-    assert "전체 해석과 근거 보기" in labels
+    assert "전체 해석과 근거" in labels
     ctx.close()

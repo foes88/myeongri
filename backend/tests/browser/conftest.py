@@ -201,7 +201,7 @@ def assert_verdict_layout(page):
     page.wait_for_selector("#verdict .dash-conclusion .concl-text, #verdict .verdict-a, #verdict .vperiod")
     assert page.locator("#more").count() == 0 and page.locator("#keypoints").count() == 0
     assert page.locator("#status details").count() == 1 and page.evaluate("document.querySelector('#status details').open") is False
-    assert page.locator("#verdict .dash-conclusion details[open]").count() == 0
+    assert page.locator("#verdict .dash-conclusion details[open]:not(.hero-more)").count() == 0   # v12: 연도 풀이에서는 해의 전체 해석(.hero-more)을 접지 않는다
     # v12: '내 사주(네 기둥)' 표와 글자 풀이(.basis-saju)는 한자를 보이는 구역이다(기존 '계산 상태' 표 예외와 같은 원칙). 그 밖의 문장에는 한자·전문 용어가 없어야 한다
     txt = page.evaluate("(()=>{const v=document.getElementById('verdict').cloneNode(true);v.querySelectorAll('.basis-saju').forEach(e=>e.remove());return v.textContent+document.getElementById('cover').textContent})()")
     bad = JARGON_RE.findall(txt)

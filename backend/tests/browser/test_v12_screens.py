@@ -54,7 +54,7 @@ def test_result_lands_on_home_with_the_answer_and_only_the_overview(browser, one
     run(p, "r5")
     assert view(p) == "home" and h(p) == "#/home/2027"
     assert p.is_visible("#verdict .dash-conclusion .concl-text") and p.is_visible("#dash-open-year") and p.is_visible("#dash-open-life")   # 주행동 + 보조 행동(인생 전체 시기 보기)
-    for hidden in (".dash-changes", ".dash-domains", ".dash-months", "#dash-evidence", ".hero-more", ".hero-sub"):
+    for hidden in (".dash-changes", ".dash-domains", ".dash-sheet", ".ps-controls", "#dash-evidence", ".hero-more", ".hero-sub"):
         assert not p.is_visible(f"#dash {hidden}"), hidden                     # 홈에는 답·행동·시기별 흐름만(자세한 것은 연도 풀이)
     assert not p.evaluate("document.querySelector('.dash-flowfold').open") and not p.is_visible(".dash-flow .timeline")   # v12: 다른 해 탐색은 접혀 있다
     p.click(".dash-flowfold > summary")
@@ -100,13 +100,13 @@ def test_domain_tab_changes_url_without_adding_history_and_back_restores_context
     run(p)
     p.click("#dash-open-year")
     n = p.evaluate("history.length")
-    p.locator("#verdict .dtab[data-domain=career]").click()
+    p.select_option("#dash-dom-select", "career")
     assert h(p) == "#/year/2027/career" and p.evaluate("history.length") == n   # 분야 전환은 기록을 덮어쓴다
     p.go_back()                                                                  # 한 번 뒤로 = 홈(분야 전환마다 되돌아가지 않는다)
     p.wait_for_function("document.getElementById('dash').dataset.view==='home'")
     p.go_forward()
     p.wait_for_function("document.getElementById('dash').dataset.view==='year'")
-    assert p.locator("#verdict .dtab[aria-selected=true]").get_attribute("data-domain") == "career"   # 되돌아와도 분야가 유지됨
+    assert p.input_value("#dash-dom-select") == "career"   # 되돌아와도 분야가 유지됨
     ctx.close()
 
 
@@ -149,7 +149,7 @@ def test_reload_shows_the_form_with_the_url_year_and_resubmit_returns_to_the_sam
     run(p, "r5")
     open_flow(p)
     p.locator("#verdict .tl-node[data-year='2030']").click()
-    p.locator("#verdict .dtab[data-domain=wealth]").click()
+    p.select_option("#dash-dom-select", "wealth")
     assert h(p) == "#/year/2030/wealth"
     p.reload()                                                                   # 결과는 저장하지 않으므로 입력 화면이 나온다
     p.wait_for_selector("#date")
@@ -159,7 +159,7 @@ def test_reload_shows_the_form_with_the_url_year_and_resubmit_returns_to_the_sam
     p.click("#f button[type=submit]")
     p.wait_for_selector("#dash[data-view]", state="attached", timeout=60000)
     assert view(p) == "year" and p.inner_text("#h-concl") == "2030년의 흐름"
-    assert p.locator("#verdict .dtab[aria-selected=true]").get_attribute("data-domain") == "wealth"
+    assert p.input_value("#dash-dom-select") == "wealth"
     ctx.close()
 
 
@@ -192,7 +192,7 @@ def test_every_domain_text_from_the_engine_is_on_the_year_page(browser, one, kin
     blocks = v["blocks"] if v["mode"] == "single" else v["detail"]["2027"]["blocks"]
     assert len(blocks) >= 4
     for b in blocks:
-        p.locator(f"#verdict .dtab[data-domain={b['domain']}]").click()
+        p.select_option("#dash-dom-select", b['domain'])
         page_text = nz(p.evaluate("document.getElementById('dash').textContent"))
         want = [b["headline"]] + list(b.get("story") or []) + list(b.get("think") or []) + [re.sub(r"^다만\s*", "", c) for c in (b.get("counter") or [])]
         missing = [t for t in want if t and nz(t) not in page_text]
@@ -209,7 +209,7 @@ def test_home_and_year_do_not_repeat_the_verdict_or_the_answer(browser, one):
     assert p.locator("#dash-dom-panel .dp-head .chip").count() == 0               # 종합운 패널은 같은 칩을 되풀이하지 않는다
     visible = nz(p.inner_text("#dash"))
     assert visible.count(lead) == 1, "핵심 문장이 한 화면에 두 번 이상 보인다"
-    p.locator("#verdict .dtab[data-domain=career]").click()
+    p.select_option("#dash-dom-select", "career")
     assert p.locator("#dash-dom-panel .dp-head .chip").count() == 1               # 다른 분야는 그 분야의 판정을 보인다
     ctx.close()
 
@@ -411,7 +411,7 @@ def test_every_domain_and_every_year_of_the_range_keeps_the_engine_text(browser,
             p.locator(f"#verdict .tl-node[data-year='{y}']").click()
             p.wait_for_function(f"document.getElementById('h-concl').textContent==='{y}년의 흐름'")
         for b in _blocks_of(v, y):
-            p.locator(f"#verdict .dtab[data-domain={b['domain']}]").click()
+            p.select_option("#dash-dom-select", b['domain'])
             page_text = nz(p.evaluate("document.getElementById('dash').textContent"))
             missing = [t for t in _wants(b) if t and nz(t) not in page_text]
             assert missing == [], (y, b["domain"], missing[:2])

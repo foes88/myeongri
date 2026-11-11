@@ -16,8 +16,7 @@ def test_no_independent_vertical_scroll_and_left_panel_is_not_fixed(browser, one
     settle(p)
     assert p.evaluate("document.getElementById('dash-evidence').open") is False and p.is_visible("#dash-evidence > summary")   # 해석의 근거: 기본 접힘, 열기 쉬움
     p.click("#dash-evidence > summary")
-    p.click("#dash-months-toggle")
-    p.wait_for_selector("#dash-months-body .mcell")
+    p.wait_for_selector(".dash-sheet .ps-period")
     bad = p.evaluate("""()=>[...document.querySelectorAll('#dash *')].filter(e=>{const c=getComputedStyle(e);
       return (c.overflowY==='auto'||c.overflowY==='scroll') && e.scrollHeight>e.clientHeight+2}).map(e=>e.className||e.tagName)""")
     assert bad == []                                                                                                     # 페이지 안의 또 다른 세로 스크롤 영역이 없다
@@ -32,8 +31,8 @@ def test_one_year_has_no_timeline_or_single_column_table_but_five_and_ten_keep_c
     analyze(p, kind="year")
     settle(p)
     assert p.locator("#verdict .tl-node").count() == 0 and p.locator("#verdict .dgrid").count() == 0 and p.locator("#verdict .timeline").count() == 0
-    assert p.inner_text("#h-flow").endswith("시기별 흐름") and p.is_visible("#dash-months-toggle")                        # 한 해는 월별 흐름으로 이어진다
-    assert p.locator("#verdict .dtab").count() == 5
+    assert p.inner_text("#h-flow").endswith("시기별 흐름") and p.locator(".dash-sheet .ps-period").first.is_visible()   # 한 해는 시기별 상세 해설로 이어진다
+    assert p.locator("#dash-dom-select option").count() == 5
     p.click("#dash-to5")
     p.wait_for_function("document.querySelectorAll('#verdict .tl-node').length===5", timeout=60000)
     assert p.locator("#verdict .dgrid").count() == 1 and p.inner_text("#h-flow").endswith("시기별 흐름")
@@ -48,16 +47,15 @@ def test_mode_switch_keeps_year_domain_and_month_context(browser, one):
     analyze(p)
     settle(p)
     p.locator("#verdict .tl-node[data-year='2029']").click()
-    p.locator("#verdict .dtab[data-domain=career]").click()
-    p.click("#dash-months-toggle")
-    p.wait_for_selector("#dash-months-body .mcell")
-    p.locator("#dash-months-body .mcell").nth(4).click()
+    p.select_option("#dash-dom-select", "career")
+    p.wait_for_selector(".dash-sheet .ps-period")
+    p.locator(".dash-sheet .ps-ask").nth(4).click()
     before = p.evaluate("window.MingliSel")
     p.click("#dash-to10")
     p.wait_for_function("document.querySelectorAll('#verdict .tl-node').length===10", timeout=60000)
     after = p.evaluate("window.MingliSel")
     assert after["year"] == 2029 and after["domain"] == "career" and after["month"] == before["month"]                  # 연도·분야·월 유지
-    assert p.is_visible("#dash-month-detail")                                                                            # 열어 둔 월별 흐름도 유지
+    assert p.locator(".dash-sheet .ps-period.sel").count() >= 1                                                           # 고른 구간도 유지
     p.click("#dash-to1")
     p.wait_for_function("document.querySelectorAll('#verdict .tl-node').length===0", timeout=60000)
     one_y = p.evaluate("window.MingliSel")
@@ -73,7 +71,7 @@ def test_dedup_never_drops_a_sentence_that_is_not_shown_in_the_hero_or_changes(b
     for y in (2027, 2028, 2029):
         p.locator(f"#verdict .tl-node[data-year='{y}']").click()
         for dom in ("overall", "wealth", "career", "love_marriage", "family"):
-            p.locator(f"#verdict .dtab[data-domain={dom}]").click()
+            p.select_option("#dash-dom-select", dom)
             res = p.evaluate("""()=>{const pn=document.querySelector('#dash-dom-panel'),yp=(document.querySelector('.dash-conclusion').textContent+document.querySelector('.dash-changes').textContent).replace(/\\s+/g,'');
               const keys=(pn.dataset.dropkeys||'').split('|').filter(Boolean);return {n:+pn.dataset.deduped,missing:keys.filter(k=>yp.indexOf(k)<0)}}""")
             assert res["missing"] == [], (y, dom, res)                                                                     # 지운 문장은 모두 해 패널에 그대로 있다
@@ -122,7 +120,7 @@ def test_table_cell_click_brings_the_domain_panel_into_view(browser, one):
     p.evaluate("window.scrollTo(0, document.querySelector('.dash-flow').offsetTop)")
     p.locator("#verdict .dgrid .cell[data-year='2028'][data-domain='wealth']").click()
     p.wait_for_function("(()=>{const r=document.querySelector('.dash-domains').getBoundingClientRect();return r.top<innerHeight&&r.bottom>0})()", timeout=4000)
-    assert p.locator("#verdict .dtab[aria-selected=true]").get_attribute("data-domain") == "wealth" and p.inner_text("#dash-dom-panel .dp-head h3") == "재물운"
+    assert p.input_value("#dash-dom-select") == "wealth" and p.inner_text("#dash-dom-panel .dp-head h3") == "재물운"
     ctx.close()
     ctx, p, reqs, console = open_page(browser, one, "1440", reduced="reduce")
     analyze(p)
